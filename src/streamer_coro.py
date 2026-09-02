@@ -11,121 +11,157 @@ from .constants import (TOPICS, APP_CONTEXT)
 from .publish_subsrcibe import Hub, Subscription
 from .messages import (MsgStreamerStart, is_message_type, message_create)
 from .helpers import cancel_and_wait
+from dataclasses import (dataclass, field, fields, asdict)
+from asyncio.subprocess import Process
+# ------------------------------------------------------------------
+# StreamManager
 
+
+@dataclass
+class StreamManager:
+    """Manage runner_task and streamer_proc"""
+
+    name: str | None = None           # Name for the manager
+    task: asyncio.Task | None = None  # Task managing os-process 'proc'
+    proc: Process | None = None       # Os-process running within 'runner_task'
+
+    def init(self, name):
+        """Config name, reset"""
+        self.name = name
+        self.task = None
+        self.proc = None
+
+    async def run(self, params) -> int | None:
+        """Start sub-process with params, wait for its returns.
+
+        Details
+            ----
+            #Create_Process_with_create_subprocess_shell
+        Ref: https://superfastpython.com/asyncio-subprocess/
+
+        """
+        # runner_proc = await asyncio.create_subprocess_shell(
+        #     script)
+        logger.info("create_subprocess: param='%s'",
+                    ' '.join([str(p) for p in params]))
+        self.proc = await asyncio.create_subprocess_exec(
+            *params,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            # https://stackoverflow.com/questions/32222681/how-to-kill-a-process-group-using-python-subprocess
+            preexec_fn=os.setsid
+        )
+        # self.proc = await asyncio.create_subprocess_exec(
+        #     APP_CONTEXT.STREAMER_SCRIPT,
+        #     "--mono",
+        #     "--file", url,
+        #     "--gain", "1",
+        #     cmd,
+        #     stdout=asyncio.subprocess.PIPE,
+        #     stderr=asyncio.subprocess.PIPE,
+        #     # https://stackoverflow.com/questions/32222681/how-to-kill-a-process-group-using-python-subprocess
+        #     preexec_fn=os.setsid
+        # )
+        logger.info(
+            "_streamer_runner: call 'await self.proc.wait', self.proc: %s", self.proc)
+        await self.proc.wait()
+        # stdout, stderr = await runner_proc.communicate()
+        # logger.info("_streamer_runner  communicate return runner_proc: %s  %s %s",
+        #             runner_proc, stdout, stderr)
+        # await runner_proc.wait()
+        istat = self.proc.returncode
+        logger.info(
+            "_streamer_runner:  params: %s, self.proc.returncode: %s", params, istat)
+        return istat
+
+    async def stop(self):
+        """Stops streamer created in _streamer_run.
+
+        Can be called even if no stream running.
+
+        """
+        logger.debug("StreamManager.stop begings name: %s", self.name)
+        if self.proc is not None:
+            logger.info(
+                "Stopping streamer streamer proc %s (and its childs)",
+                self.proc)
+
+            # runner_proc.send_signal(signal.SIGTERM)
+            # https://stackoverflow.com/questions/32222681/how-to-kill-a-process-group-using-python-subprocess
+            # get process group and kill processes
+            try:
+
+                logger.debug("Locate process group for pid %s", self.proc.pid)
+                pgrp = os.getpgid(self.proc.pid)
+                logger.debug("Find process group pgrp: %s", pgrp)
+                os.killpg(pgrp, signal.SIGTERM)
+
+            except ProcessLookupError as e:
+                logging.warning(
+                    f"Error '{e}' in 'os.getpgid(self.proc.pid)' {self.proc} ")
+
+            # propably 'self.proc' already terminated?
+            try:
+                logger.debug(
+                    "_streamer_stop: before proc.terminate() self.proc='%s'",
+                    self.proc)
+                self.proc.terminate()
+            except ProcessLookupError as e:
+                logging.warning(
+                    f"Error '{e}' in 'proc.terminate)' {self.proc} ")
+            finally:
+                self.proc = None
+
+    @property
+    def is_streaming(self) -> Tuple[str, bool]:
+        """Return string and boolean for streaming status"""
+        running = False
+        if self.task is None:
+            status_string = f"{self.name} - not started"
+        else:
+            if (not self.task.cancelled() and
+                not self.task.cancelling() and
+                    not self.task.done()):
+                running = True
+            status_string = (f"{self.name} - started:" +
+                             f" cancelled?={self.task.cancelled()}" +
+                             f" cancelling?={self.task.cancelling()}" +
+                             f" done?={self.task.done()}")
+        logger.debug(
+            "streamer %s: - stream runner status= %s -> running=%s",
+            self.name, status_string, running)
+        return status_string, running
+
+
+# Global singleton
+stream_manager: StreamManager = StreamManager()
 # ------------------------------------------------------------------
 # Module state
 
 logger = logging.getLogger(__name__)
 
-# Stremer task managing os-process 'streamer_proc'
-runner_task: asyncio.Task | None = None
-
-# Os-process streaming audio - running within 'runner_task'
-streamer_proc: asyncio.subprocess.Process | None = None
 # ------------------------------------------------------------------
 # Module actions managing asyncio task and os-process
 
 
-# async def _streamer_runner_debug(url: str):
-#     while True:
-#         print(f"runner here {url}")
-#         await asyncio.sleep(4)
-
-
-async def _streamer_stop(name: str):
-    """Stops streamer created in _streamer_run.
-
-    Can be called even if no stream running.
-
-    :name: name to coro where called from
-    """
-    logger.debug("_streamer_stop starting name: %s", name)
-    global streamer_proc
-
-    if streamer_proc is not None:
-        logger.info(
-            "Stopping streamer streamer proc %s (and its childs)", streamer_proc)
-
-        # runner_proc.send_signal(signal.SIGTERM)
-        # https://stackoverflow.com/questions/32222681/how-to-kill-a-process-group-using-python-subprocess
-        # get process group and kill processes
-        try:
-
-            logger.debug("Locate process group for pid %s", streamer_proc.pid)
-            pgrp = os.getpgid(streamer_proc.pid)
-            logger.debug("Find process group pgrp: %s", pgrp)
-            os.killpg(pgrp, signal.SIGTERM)
-
-        except ProcessLookupError as e:
-            logging.warning(
-                f"Error '{e}' in 'os.getpgid(streamer_proc.pid)' {streamer_proc} ")
-
-        # propably 'streamer_proc' already terminated?
-        try:
-            logger.debug(
-                "_streamer_stop: before streamer_proc.terminate() streamer_proc='%s'",
-                streamer_proc)
-            streamer_proc.terminate()
-        except ProcessLookupError as e:
-            logging.warning(
-                f"Error '{e}' in 'streamer_proc.terminate)' {streamer_proc} ")
-        finally:
-            streamer_proc = None
-
-        # logger.debug(
-        #     "Entering await runner_proc.communicate: %s", streamer_proc)
-        # await streamer_proc.communicate()
-        # logger.debug(
-        #     "Returned await runner_proc.communicate: %s", streamer_proc)
-
-    # Cancel runner task (this may be gone already -> try)
-    global runner_task
-    try:
-        if runner_task is not None:
-            logger.info(
-                "%s: cancellling runner_task: %s", name, runner_task)
-            await cancel_and_wait(
-                runner_task, msg=f"cancel_and_wait 'runner_task' in streamer_coro {name}")
-            logger.debug("Return from cancel_and_wait")
-        else:
-            logger.info(
-                "No task to cancel - nothing done")
-    except UnboundLocalError as e:
-        logger.warning(f"Excpetion '{e}' when accessing 'runner_task'")
-    finally:
-        runner_task = None
+async def _streamer_stop():
+    await stream_manager.stop()
 
 
 async def _streamer_run(msg: MsgStreamerStart):
-    """
-    Start sub-process and wait for its returns.
+    """Intepret message and start streamer with CLI -parameters.
 
-    Details
-    ----
-    #Create_Process_with_create_subprocess_shell
-    Ref: https://superfastpython.com/asyncio-subprocess/
-
-    Launches shell script 'APP_CONTEXT.STREAMER_SCRIPT'
-
-    Updates globals 'runner_task' and 'runner_proc'.
-
-    Parameters
-    ----
-
+    Parameters:
     :msg.stream_type: 'stream' or 'chirp' (command for STREAMER_SCRIPT)
 
     :msg.url: to stream (for network)
 
-    Return
-    -----
     """
-    global streamer_proc
-
     # Dispatch cli command 'jrr_stream.sh options* cmd'
-    # 
+    #
     mapper = {
         TOPICS.STREAMER_MESSAGES.STREAM_TYPE_NETWORK: [
-            APP_CONTEXT.STREAMER_SCRIPT, 
+            APP_CONTEXT.STREAMER_SCRIPT,
             "--file",  msg.url,
             "stream",
         ],
@@ -140,60 +176,14 @@ async def _streamer_run(msg: MsgStreamerStart):
 
     params = mapper[msg.stream_type]
 
-    # runner_proc = await asyncio.create_subprocess_shell(
-    #     script)
-    logger.info("create_subprocess: param='%s'",
-                ' '.join([str(p) for p in params]))
-    streamer_proc = await asyncio.create_subprocess_exec(
-        *params,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-        # https://stackoverflow.com/questions/32222681/how-to-kill-a-process-group-using-python-subprocess
-        preexec_fn=os.setsid
-    )
-    # streamer_proc = await asyncio.create_subprocess_exec(
-    #     APP_CONTEXT.STREAMER_SCRIPT,
-    #     "--mono",
-    #     "--file", url,
-    #     "--gain", "1",
-    #     cmd,
-    #     stdout=asyncio.subprocess.PIPE,
-    #     stderr=asyncio.subprocess.PIPE,
-    #     # https://stackoverflow.com/questions/32222681/how-to-kill-a-process-group-using-python-subprocess
-    #     preexec_fn=os.setsid
-    # )
-    logger.info(
-        "_streamer_runner: call 'await streamer_proc.wait', streamer_proc: %s", streamer_proc)
-    await streamer_proc.wait()
-    # stdout, stderr = await runner_proc.communicate()
-    # logger.info("_streamer_runner  communicate return runner_proc: %s  %s %s",
-    #             runner_proc, stdout, stderr)
-    # await runner_proc.wait()
-    istat = streamer_proc.returncode
-    logger.info(
-        "_streamer_runner:  params: %s, streamer_proc.returncode: %s", params, istat)
-    return istat
+    # Create task -which allows coro to return
+    stream_manager.task = asyncio.create_task(
+        stream_manager.run(params=params))
 
 
-def is_streaming(name: str) -> Tuple[str, bool]:
-    """Return streaming status"""
-    running = False
-    if runner_task is None:
-        status_string = f"{name} - not started"
-    else:
-        if (not runner_task.cancelled() and
-            not runner_task.cancelling() and
-                not runner_task.done()):
-            running = True
-        status_string = (f"{name} - started:" +
-                         f" cancelled?={runner_task.cancelled()}" +
-                         f" cancelling?={runner_task.cancelling()}" +
-                         f" done?={runner_task.done()}")
-    logger.debug(
-        "streamer %s: - stream runner status= %s -> running=%s",
-        name, status_string, running)
-
-    return status_string, running
+def is_streaming() -> Tuple[str, bool]:
+    """Check streamter status."""
+    return stream_manager.is_streaming
 
 
 # ------------------------------------------------------------------
@@ -204,8 +194,7 @@ async def streamer_coro(
         hub: Hub,
         topic: str,
 ):
-    """
-    Listen on 'topic' and manage os-process audio streaming.
+    """Listen on 'topic' and manage os-process for audio streaming.
 
     Details
     ----
@@ -230,7 +219,7 @@ async def streamer_coro(
 
     """
     logger.info("streamer_coro '%s' has decided to subscribe now!", name)
-    global runner_task
+    stream_manager.init(name)
 
     with Subscription(hub, topic=topic) as queue:
         msg = ""
@@ -241,41 +230,42 @@ async def streamer_coro(
 
             if is_message_type(msg, TOPICS.STREAMER_MESSAGES.START):
                 # Maybe stop previous stream
-                _, running = is_streaming(name=name)
-                await _streamer_stop(name=name)
+                _, running = is_streaming()
+                await _streamer_stop()
 
                 if running:
                     # short sleep befero starting new stream
+                    logger.info("start: running='%s' - wait 2 secs", running)
                     await asyncio.sleep(2)
 
                 # START - streaming
                 msg_start = cast(MsgStreamerStart, msg)
                 logger.info(
                     "streamer_coro: start streaming from url '%s'", msg_start)
-                runner_task = asyncio.create_task(
-                    _streamer_run(msg=msg_start))
+                await _streamer_run(msg=msg_start)
 
             elif is_message_type(msg, TOPICS.STREAMER_MESSAGES.STATUS_QUERY):
                 # STATUS_QUERY
-                status_string, running = is_streaming(name=name)
+                status_string, running = is_streaming()
                 status_reply = message_create(
                     d={"status_str": status_string,
                        "running": running,
                        },
                     message_type=TOPICS.CONTROL_MESSAGES.STREAMER_STATUS_REPLY
                 )
+                logger.debug("streamer_coro: status reply='%s'", status_reply)
                 hub.publish(topic=TOPICS.CONTROL, message=status_reply)
 
             elif is_message_type(msg, TOPICS.COMMON_MESSAGES.EXIT):
                 # EXIT - rememeber to stop child processes!
-                await _streamer_stop(name=name)
+                await _streamer_stop()
                 break
             elif is_message_type(msg, TOPICS.STREAMER_MESSAGES.STOP):
                 # STOP
                 logger.info("streamer_coro: %s message stop on msg: '%s'",
                             name, msg)
                 # Rememeber to stop child processes!
-                await _streamer_stop(name=name)
+                await _streamer_stop()
                 logger.debug("await _streamer_stop - done")
                 # Send signal to the running process
             else:
