@@ -66,6 +66,11 @@ ALSA_CARD=""
 # default volume on ALSA_CARD
 ALSA_VOLUME="95%"
 
+# Recording
+RTP_VIA_SDP=/tmp/jrr-rtp.sdp
+RTP_PORT=1234
+REC_FILE="$HOME/tmp/jrr-recording.wav"
+
 # ------------------------------------------------------------------
 # Subrus
 
@@ -122,6 +127,8 @@ usage() {
     echo "play FILE             : play FILE"
     echo "chirp                 : stream chirp START_FREQ END_FREQ  with GAIN to alsa $AUDIO_OUT"
     echo "stream URL            : stream URL with GAIN (action from jrr.py)"
+    echo "record                : record RTP_VIA_SDP=$RTP_VIA_SDP on RTP_PORT=$RTP_PORT to REC_FILE=$REC_FILE"    
+    echo "probe                 : probe RTP_VIA_SDP=$RTP_VIA_SDP"
     echo "dmsg MSG              : send MSG to kernel /dev/kmsg"
     echo "wifi-setup SSID PASSWD: configure wifi SSID and PASSWORD"
     echo "fw-download U         : Download firmware from url U to LOCAL_REPO=$LOCAL_REPO"
@@ -508,7 +515,7 @@ do
             echo "Running in host '$(hostname)' on $(date)"
             [[ -z "$FILE" ]] && (FILE="$1"; shift)
             URL=$FILE
-            log 1 "AUDIO_OUT=$AUDIO_OUT, URL=$URL, GAIN=$GAIN"
+            log 1 "AUDIO_OUT=$AUDIO_OUT, URL=$URL, GAIN=$GAIN rtp over RTP_PORT=$RTP_PORT via $RTP_VIA_SDP"
             # -filter_complex "[0:a]volume=volume=$GAIN ${MONO_OR_STEREO_CMD}[aout]" \
             (set -x;
                   ffmpeg \
@@ -516,10 +523,46 @@ do
                  -i $URL \
                  -filter_complex "[0:a]volume=volume=$GAIN,pan=mono|c0=0.5*c0+0.5*c1,alimiter[aout]" \
                  -map "[aout]" -ac 2 \
-                 -f alsa $AUDIO_OUT \
+                 -f alsa "$AUDIO_OUT" \
+                 -map 0:a:0 -ar 48000 -ac 2 \
+                 -c:a pcm_s16be \
+                 -f rtp \
+                 -sdp_file "$RTP_VIA_SDP" \
+                 "rtp://127.0.0.1:$RTP_PORT"
             ) 2>&1
             ;;
-        
+
+
+
+        record)
+
+            # Ensure 'rtpmap' in SDP-file instructing recorder how to decode rtp stream
+            if ! grep -q 'rtpmap' "$RTP_VIA_SDP"; then
+                log 1 "Modify RTP_VIA_SDP=$RTP_VIA_SDP: add rtpmap directive"
+                echo "a=rtpmap:97 L16/48000/2" >> "$RTP_VIA_SDP"
+            fi
+            
+            log 1 "record audio stream RTP_VIA_SDP=$RTP_VIA_SDP to REC_FILE=$REC_FILE"
+            ffmpeg \
+                -hide_banner -nostdin -loglevel error \
+                -protocol_whitelist "file,udp,rtp" \
+                -y \
+                -i "$RTP_VIA_SDP" \
+                -c:a pcm_s16le \
+                -ar 48000 \
+                -ac 2 \                
+                "$REC_FILE"
+            ;;
+
+
+        probe)
+
+            ffprobe \
+                -hide_banner \
+                -protocol_whitelist "file,udp,rtp" \
+                -i "$RTP_VIA_SDP"
+            ;;
+
 	    
         fplay)
             if  [ -z "$FILE" ]; then
