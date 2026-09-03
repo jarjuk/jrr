@@ -579,6 +579,7 @@ class ScreenEntryStatusIcons(ScreenEntryImageIconsBase):
     network: bool = False                  # Network status ok/error
     streaming: bool = False                # Streaming true/false
     keyboard: bool = False                 # Keyboard connected
+    recording: bool = False                # Recording (when streaming on)
 
     @property
     def icon_count(self):
@@ -588,9 +589,19 @@ class ScreenEntryStatusIcons(ScreenEntryImageIconsBase):
 
     def _icon_indexes(self) -> List[int]:
         """Return list of indexes to choose from icon sprite for display."""
-        network_icon_index = 0 if self.network else 1
-        streaming_icon_index = 2 if self.streaming else 3
-        keyboard_icon_index = 6 if self.keyboard else 7
+        network_icon_index = (APP_CONTEXT.SPRITES.NET_OK
+                              if self.network
+                              else APP_CONTEXT.SPRITES.NET_NOK)
+        streaming_icon_index = (APP_CONTEXT.SPRITES.STREAMING_PAUSE
+                                if not self.streaming
+                                else (
+                                    APP_CONTEXT.SPRITES.STREAMING_REC
+                                    if self.recording
+                                    else APP_CONTEXT.SPRITES.STREAMING_OK)
+                                )
+        keyboard_icon_index = (APP_CONTEXT.SPRITES.KB_OK
+                               if self.keyboard
+                               else APP_CONTEXT.SPRITES.KB_NOK)
         return [network_icon_index, streaming_icon_index, keyboard_icon_index]
 
     @property

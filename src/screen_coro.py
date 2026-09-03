@@ -429,6 +429,7 @@ async def _screen_action(msg: Any, hub: Hub, screen_orientation: int):
             "network": msg_clock.network_status,
             "streaming": msg_clock.streaming_status,
             "keyboard": msg_clock.keyboard_status,
+            "recording": msg_clock.recording_status,
         }
         updated = await screen_driver.add_or_update(
             name=COROS.Screen.ENTRY_SPRITE_ICONS,

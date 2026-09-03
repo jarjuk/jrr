@@ -115,6 +115,7 @@ class MsgStreamerStatusReply(MsgRoot):
     """Reply to status streamer query"""
     status_str: str                   # String status
     running: bool                     # Running/not
+    recording: bool                   # Recording/not    
 
 
 @dataclass
@@ -188,6 +189,7 @@ class MsgClockUpdate(MsgScreen):
     network_status: bool
     streaming_status: bool
     keyboard_status: bool
+    recording_status: bool
     jrr_version: str
     firmware_version: str
 
@@ -591,6 +593,7 @@ def message_clock_update(
         keyboard_status: bool,
         jrr_version: str,
         firmware_version: str,
+        recording_status: bool,
 ) -> MsgClockUpdate:
     """Message to update clock on screen, and possibly
     'refresh_display'.
@@ -598,6 +601,9 @@ def message_clock_update(
     :network_status: ok/nok
 
     :streaming_status: playing/not playing
+
+    :recording_status: recording true/false (expect streaming to be
+    true when recording)
 
     :keyboard_status: connected/not connected
 
@@ -608,6 +614,9 @@ def message_clock_update(
             "network_status": network_status,
             "streaming_status": streaming_status,
             "keyboard_status": keyboard_status,
+            "recording_status": (recording_status
+                                 if recording_status is not None
+                                 else False),
             "jrr_version": jrr_version,
             "firmware_version": firmware_version,
         })

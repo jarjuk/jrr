@@ -95,11 +95,13 @@ class ControllerState:
     streams: List[StreamConfig]                  # radio streams for listening
 
     current_stream: int                          # index to streams
-    streamer_on: bool                            # streamer process TOBE
+    streamer_on: bool                            # streamer process (TOBE)
 
     # sprite state
     network_status: bool                         # network ok/nok
-    streamer_status: bool                        # streamer process running
+    # streamer process running (ASIS)
+    streamer_status: bool
+    recording_status: bool                        # recording (ASIS)
 
     # keyboard entry
     keyboard_status: bool                        # keyboard connected/not
@@ -125,8 +127,9 @@ class ControllerState:
         self.user_inactivity = datetime.datetime.now()
         self.screen_in_sleep = False
         self.keyboard_status = None
-        self.streamer_status = None
-        self.streamer_on = None
+        self.streamer_status = None     # streamer ASIS
+        self.recording_status = False   # Not recording
+        self.streamer_on = None         # streamer TOBE
         self.network_status = None
         self.keyboard_entry = ""
         self.current_stream = 0     # NB: f_radio in lock step with current stream
@@ -249,23 +252,35 @@ class ControllerState:
 
     def set_streamer_status(
             self, running: bool | None = None,
-            streamer_on: bool | None = None) -> bool:
-        """Set streamer -process status (and optional process TOBE -state)
+            streamer_on: bool | None = None,
+            recording: bool | None = None,
+    ) -> bool:
+        """Control streamer status (ASIS and TOBE states).
 
-        :running: streamer -process running True/False, None no change
 
-        :streamer_on: streamer process tobe -value (=user conception)
+        :running: streamer -process ASIS True/False, None no change
 
-        :return: True if status changed state
+        :recording: recording -process ASIS, True/False, None no
+        change. 
+
+        :streamer_on: streamer process TOBE -value True/False, None no change
+
+        :return: True is ASIS state changed
+
         """
 
         old_state = self.streamer_status
+        old_recording = self.recording_status
+        # ASIS state
         if running is not None:
             self.streamer_status = running
-        if not streamer_on is None:
+        if recording is not None:
+            self.recording_status = recording
+        # TOBE state (=turn on/off)
+        if streamer_on is not None:
             self.streamer_on = streamer_on
 
-        return old_state != self.streamer_status
+        return old_state != self.streamer_status or old_recording != self.recording_status
 
     def init_streams(self) -> bool:
         """Read StreamConfig -object from stream yaml into 'self.streams'.
@@ -557,6 +572,7 @@ def ctrl_act_update_status(hub: Hub, network_status: bool | None = None):
             keyboard_status=controller_state.keyboard_status,
             jrr_version=controller_state.jrr_version,
             firmware_version=controller_state.firmware_version,
+            recording_status=controller_state.recording_status,
         )
     )
 
@@ -2942,19 +2958,25 @@ async def master_coro(
                             msg_keyboard.status)
 
         elif is_message_type(msg, TOPICS.CONTROL_MESSAGES.STREAMER_STATUS_REPLY):
-            # Set network status in controller state
+            # Set streamer/recording status in controller state
             msg_streamer_status = cast(MsgStreamerStatusReply, msg)
             streamer_status_changed = controller_state.set_streamer_status(
-                running=msg_streamer_status.running)
+                running=msg_streamer_status.running,
+                recording=msg_streamer_status.recording,
+            )
             if streamer_status_changed:
                 logger.info(
-                    "status: streamer-process ASIS='%s'" +
-                    ", streamer-process TOBE:'%s'",
+                    "streamer_status_changed: streaming/running='%s'" +
+                    ", streamer-process TOBE:'%s'" +
+                    ", recording_statusd: %s",
                     msg_streamer_status.running,
-                    controller_state.streamer_on)
+                    controller_state.streamer_on,
+                    msg_streamer_status.recording,
+                )
+            # start streaming if streamer TOBE is on and ASIS NOT true
             if controller_state.streamer_on and not msg_streamer_status.running:
-                # TODO: test if works in all cases, try to restart
-                # streamer
+                # TODO: test if works in all cases, maybe try to
+                # restart streamer?
                 controller_state.menu_step = ctrl_act_set_stream(hub)
 
         elif is_message_type(msg, TOPICS.COMMON_MESSAGES.CLOCK_TICK):
@@ -2986,7 +3008,7 @@ async def master_coro(
             #     )
             # )
 
-            # Send status query to stream (exect STREAMER_STATUS_REPLY)
+            # Send status query to stream (expect STREAMER_STATUS_REPLY)
             hub.publish(
                 topic=TOPICS.STREAMER,
                 message=message_create(

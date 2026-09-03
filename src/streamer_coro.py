@@ -135,6 +135,7 @@ class StreamManager:
 
 # Global singleton
 stream_manager: StreamManager = StreamManager()
+recording_manager: StreamManager = StreamManager()
 # ------------------------------------------------------------------
 # Module state
 
@@ -246,14 +247,18 @@ async def streamer_coro(
 
             elif is_message_type(msg, TOPICS.STREAMER_MESSAGES.STATUS_QUERY):
                 # STATUS_QUERY
-                status_string, running = is_streaming()
+                status_string, running = stream_manager.is_streaming
+                status_string_rec, recording = recording_manager.is_streaming
                 status_reply = message_create(
                     d={"status_str": status_string,
                        "running": running,
+                       "recording": running, # TODO recording,
                        },
                     message_type=TOPICS.CONTROL_MESSAGES.STREAMER_STATUS_REPLY
                 )
-                logger.debug("streamer_coro: status reply='%s'", status_reply)
+                logger.debug(("streamer_coro: status reply='%s'"
+                              ", status_string_rec=%s"),
+                             status_reply, status_string_rec)
                 hub.publish(topic=TOPICS.CONTROL, message=status_reply)
 
             elif is_message_type(msg, TOPICS.COMMON_MESSAGES.EXIT):

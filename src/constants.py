@@ -233,7 +233,7 @@ class APP_CONTEXT:
     FIRMWARE_CURRENT_LINK = "src"
     FIRMWARE_PENDING_LINK = "src.pending"
     # consider only versions >= FIRMWARE_VERSION_AFTER for firware upgrade
-    FIRMWARE_VERSION_AFTER = "0.1.2"         
+    FIRMWARE_VERSION_AFTER = "0.1.2"
     VERSION_FILE = "VERSION"
     # Identify firmware (sd-card versio number)
     FIRMWARE_VERSION_FILE = "firmware_release.txt"
@@ -274,6 +274,18 @@ class APP_CONTEXT:
         """Extension configuration"""
 
         ICON_DIR = "icons"                 # icons relative to channel YAML url
+
+    class SPRITES:
+        """Ref resources/sprite"""
+        NET_OK = 0              # 01-net-ok.png
+        NET_NOK = 1             # 02-net-nok.png
+        STREAMING_OK = 2        # 03-stream-play.png
+        STREAMING_PAUSE = 3     # 04-stream-paused.png
+        DOT = 4                 # 05-dot.png
+        DASH = 5                # 06-dash.png
+        KB_OK = 6               # 07-keyboard-ok.png
+        KB_NOK = 7              # 08-keyboard-nok.png
+        STREAMING_REC = 8       # 09-rec-button.png
 
     class MENU:
 
