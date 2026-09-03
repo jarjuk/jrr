@@ -9,7 +9,10 @@ import signal
 
 from .constants import (TOPICS, APP_CONTEXT)
 from .publish_subsrcibe import Hub, Subscription
-from .messages import (MsgStreamerStart, is_message_type, message_create)
+from .messages import (MsgStreamerStart,
+                       MsgRecording,
+                       is_message_type,
+                       message_create)
 from .helpers import cancel_and_wait
 from dataclasses import (dataclass, field, fields, asdict)
 from asyncio.subprocess import Process
@@ -133,9 +136,25 @@ class StreamManager:
         return status_string, running
 
 
+@dataclass
+class RecordingManager(StreamManager):
+
+    recording: bool | None = None
+
+    async def stop(self):
+        self.recording = False
+        await super().stop()
+
+    @property
+    def is_streamig(self) -> Tuple[str, bool]:
+        name = self.name if self.name else "??"
+        return name, True if self.recording else False
+
+
 # Global singleton
 stream_manager: StreamManager = StreamManager()
-recording_manager: StreamManager = StreamManager()
+recording_manager: RecordingManager = RecordingManager()
+
 # ------------------------------------------------------------------
 # Module state
 
@@ -145,12 +164,8 @@ logger = logging.getLogger(__name__)
 # Module actions managing asyncio task and os-process
 
 
-async def _streamer_stop():
-    await stream_manager.stop()
-
-
 async def _streamer_run(msg: MsgStreamerStart):
-    """Intepret message and start streamer with CLI -parameters.
+    """Start streamer with CLI -parameters from MsgStreamerStart.
 
     Parameters:
     :msg.stream_type: 'stream' or 'chirp' (command for STREAMER_SCRIPT)
@@ -181,10 +196,23 @@ async def _streamer_run(msg: MsgStreamerStart):
     stream_manager.task = asyncio.create_task(
         stream_manager.run(params=params))
 
-
-def is_streaming() -> Tuple[str, bool]:
-    """Check streamter status."""
-    return stream_manager.is_streaming
+def _send_status(hub: Hub):
+    """Send STREAMER_STATUS_REPLY (running, recording) to
+    TOPICS.CONTROL."""
+    # STATUS_QUERY
+    status_string, running = stream_manager.is_streaming
+    status_string_rec, recording = recording_manager.is_streamig
+    status_reply = message_create(
+        d={"status_str": status_string,
+           "running": running,
+           "recording": recording,
+           },
+        message_type=TOPICS.CONTROL_MESSAGES.STREAMER_STATUS_REPLY
+    )
+    logger.debug(("streamer_coro: status reply='%s'"
+                  ", status_string_rec=%s"),
+                 status_reply, status_string_rec)
+    hub.publish(topic=TOPICS.CONTROL, message=status_reply)
 
 
 # ------------------------------------------------------------------
@@ -221,6 +249,7 @@ async def streamer_coro(
     """
     logger.info("streamer_coro '%s' has decided to subscribe now!", name)
     stream_manager.init(name)
+    recording_manager.init(name + "-rec")
 
     with Subscription(hub, topic=topic) as queue:
         msg = ""
@@ -230,9 +259,10 @@ async def streamer_coro(
             logger.debug("streamer_coro: %s got msg: '%s'", name, msg)
 
             if is_message_type(msg, TOPICS.STREAMER_MESSAGES.START):
-                # Maybe stop previous stream
-                _, running = is_streaming()
-                await _streamer_stop()
+                # Maybe stop existing stream & recording processes
+                _, running = stream_manager.is_streaming
+                await stream_manager.stop()
+                await recording_manager.stop()
 
                 if running:
                     # short sleep befero starting new stream
@@ -244,33 +274,26 @@ async def streamer_coro(
                 logger.info(
                     "streamer_coro: start streaming from url '%s'", msg_start)
                 await _streamer_run(msg=msg_start)
+            elif is_message_type(msg, TOPICS.STREAMER_MESSAGES.RECORDING):
+                msg_recording = cast(MsgRecording, msg)
+                logger.info("recording: msg_recording='%s'", msg_recording)
+                recording_manager.recording = msg_recording.rec_start
+                _send_status(hub=hub)
 
             elif is_message_type(msg, TOPICS.STREAMER_MESSAGES.STATUS_QUERY):
-                # STATUS_QUERY
-                status_string, running = stream_manager.is_streaming
-                status_string_rec, recording = recording_manager.is_streaming
-                status_reply = message_create(
-                    d={"status_str": status_string,
-                       "running": running,
-                       "recording": running, # TODO recording,
-                       },
-                    message_type=TOPICS.CONTROL_MESSAGES.STREAMER_STATUS_REPLY
-                )
-                logger.debug(("streamer_coro: status reply='%s'"
-                              ", status_string_rec=%s"),
-                             status_reply, status_string_rec)
-                hub.publish(topic=TOPICS.CONTROL, message=status_reply)
-
+                _send_status(hub=hub)
             elif is_message_type(msg, TOPICS.COMMON_MESSAGES.EXIT):
                 # EXIT - rememeber to stop child processes!
-                await _streamer_stop()
+                await stream_manager.stop()
+                await recording_manager.stop()
                 break
             elif is_message_type(msg, TOPICS.STREAMER_MESSAGES.STOP):
                 # STOP
                 logger.info("streamer_coro: %s message stop on msg: '%s'",
                             name, msg)
                 # Rememeber to stop child processes!
-                await _streamer_stop()
+                await stream_manager.stop()
+                await recording_manager.stop()
                 logger.debug("await _streamer_stop - done")
                 # Send signal to the running process
             else:

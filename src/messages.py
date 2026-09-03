@@ -93,6 +93,12 @@ class MsgStreamer(MsgRoot):
 
 
 @dataclass
+class MsgRecording(MsgStreamer):
+    """Recording message"""
+    rec_start: bool                # Start recording/stop recording
+
+
+@dataclass
 class MsgStreamerStart(MsgStreamer):
     """Start streaming"""
     stream_type: str               # command to jrr_stream.sh
@@ -115,7 +121,7 @@ class MsgStreamerStatusReply(MsgRoot):
     """Reply to status streamer query"""
     status_str: str                   # String status
     running: bool                     # Running/not
-    recording: bool                   # Recording/not    
+    recording: bool                   # Recording/not
 
 
 @dataclass
@@ -309,6 +315,7 @@ message_constructors = {
     # Streamer messages
     TOPICS.STREAMER_MESSAGES.STOP: MsgStreamerStop,
     TOPICS.STREAMER_MESSAGES.START: MsgStreamerStart,
+    TOPICS.STREAMER_MESSAGES.RECORDING: MsgRecording,
     TOPICS.STREAMER_MESSAGES.STATUS_QUERY: str,
     TOPICS.CONTROL_MESSAGES.STREAMER_STATUS_REPLY: MsgStreamerStatusReply,
 
@@ -458,6 +465,17 @@ def message_screen_sleep() -> MsgRoot | str:
     """Put screen into sleep."""
     msg = message_create(message_type=TOPICS.SCREEN_MESSAGES.SLEEP,)
     return msg
+
+
+def message_recording(rec_start: bool) -> MsgRecording:
+    """Start/stop recording"""
+    msg = message_create(
+        message_type=TOPICS.STREAMER_MESSAGES.RECORDING,
+        d={
+            "rec_start": rec_start
+        })
+    msg_recording = cast(MsgRecording, msg)
+    return msg_recording
 
 
 def message_streamer_start(stream_config: StreamConfig) -> MsgStreamerStart:
@@ -625,10 +643,10 @@ def message_clock_update(
 
 
 def message_button_labels(
-        label1: str,
-        label2: str,
-        label3: str,
-        label4: str) -> MsgScreenButtons:
+        label1: str | None,
+        label2: str | None,
+        label3: str | None,
+        label4: str | None) -> MsgScreenButtons:
     """Message to set button labels."""
     msg = message_create(
         message_type=TOPICS.SCREEN_MESSAGES.BUTTON_TXT,

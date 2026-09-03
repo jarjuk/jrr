@@ -67,6 +67,7 @@ from .messages import (MsgRoot,
                        MsgKeyboardStatus,
                        message_streamer_start, message_streamer_stop,
                        message_snapshot,
+                       message_recording,
                        )
 
 # ------------------------------------------------------------------
@@ -290,6 +291,7 @@ class ControllerState:
         :return: true/false for factory_reset_done
 
         """
+        # streams alraedy initialized?
         if self.streams is not None:
             return False
 
@@ -314,7 +316,7 @@ class ControllerState:
         - 0: btn1-short: next -channel
         - 1: btn1-long: enter config
         - 2: btn2-short: prev-channel
-        - 3: btn2-long: not-used
+        - 3: btn2-long: recording start/stop
 
         :return: List of lists for button menu factory reset done
 
@@ -336,7 +338,9 @@ class ControllerState:
                     stream_names[next_stream],
                     APP_CONTEXT.MENU.CONFIG_ENTER,
                     stream_names[prev_stream],
-                    APP_CONTEXT.MENU.UN_USED,
+                    (APP_CONTEXT.MENU.REC_STOP
+                     if controller_state.recording_status
+                     else APP_CONTEXT.MENU.REC_START),  # APP_CONTEXT.MENU.UN_USED,
                 ]
                 menu.append(btn_labels)
 
@@ -599,6 +603,25 @@ def ctrl_act_screen_config_prompt(
             }))
 
 
+def ctrl_act_send_menu_labels(
+        hub: Hub,
+        label1: str | None = None,
+        label2: str | None = None,
+        label3: str | None = None,
+        label4: str | None = None):
+    """Send MsgScreenButtons -message to TOPICS.SCREEN"""
+    logger.debug("ctrl_act_send_menu_labels: label1='%s', 2=%s, 3=%s, 4=%s",
+                 label1, label2, label3, label4)
+    hub.publish(
+        topic=TOPICS.SCREEN,
+        message=message_button_labels(
+            label1=label1,
+            label2=label2,
+            label3=label3,
+            label4=label4,
+        ))
+
+
 def ctrl_act_menu_next_prev(
         hub: Hub,
         advance: int,
@@ -630,13 +653,20 @@ def ctrl_act_menu_next_prev(
 
     # set menu button labels on screen
     # if len(menus) > menu_step:
-    hub.publish(topic=TOPICS.SCREEN,
-                message=message_button_labels(
-                    label1=menus[menu_step][0],
-                    label2=menus[menu_step][1],
-                    label3=menus[menu_step][2],
-                    label4=menus[menu_step][3],
-                ))
+    # hub.publish(topic=TOPICS.SCREEN,
+    #             message=message_button_labels(
+    #                 label1=menus[menu_step][0],
+    #                 label2=menus[menu_step][1],
+    #                 label3=menus[menu_step][2],
+    #                 label4=menus[menu_step][3],
+    #             ))
+    ctrl_act_send_menu_labels(
+        hub=hub,
+        label1=menus[menu_step][0],
+        label2=menus[menu_step][1],
+        label3=menus[menu_step][2],
+        label4=menus[menu_step][3],
+    )
 
     return menu_step
 
@@ -842,6 +872,32 @@ def ctrl_act_set_stream(hub: Hub, stream_adv: int = 0) -> int:
 
 def ctr_act_none(hub: Hub, key=None):
     return None
+
+
+def ctrl_act_rec_toggle(hub: Hub, ):
+    """Toggle recording state.
+
+    Send MsgRecording -message to screen coro on rec start/stop
+    pushed to command toggle 'recording_status' on controller.
+
+    Send MsgScreenButtons -message to TOPICS.SCREEN to set label4
+    (=long press button 2) to inform user on state
+
+    """
+    rec_start = False if controller_state.recording_status else True
+    logger.info(("ctrl_act_rec_toggle: "
+                 "controller_state.recording_status='%s' "
+                 " -> rec_start=%s"),
+                controller_state.recording_status, rec_start)
+    hub.publish(
+        topic=TOPICS.STREAMER,
+        message=message_recording(rec_start=rec_start)
+    )
+    # menu action to stop rec_start activated
+    rec_text = (APP_CONTEXT.MENU.REC_STOP
+                if rec_start
+                else APP_CONTEXT.MENU.REC_START)
+    ctrl_act_send_menu_labels(hub=hub, label4=rec_text)
 
 
 def ctr_act_screen_snapshot(hub: Hub, screenshot_location: str):
@@ -2141,7 +2197,7 @@ def ctrl_menu_setup_channel_origin(hub: Hub, step_resume: int | None = None):
         return None
 
     def _menu_act_load(hub: Hub):
-        """Choose menu_step after looad OK/failuer"""
+        """Choose menu_step after looad OK/failure"""
         status = ctrl_act_do_load_channels(hub)
 
         # Choose of steps below
@@ -2734,10 +2790,14 @@ def f_radio_enter(hub: Hub, step_resume: int | None = None):
                     ctrl_act_menu_next_prev(
                         hub=hub, advance=0, menus=menu_choices)
                 elif msg_button.long_press:
+                    # TODO add rec start
                     if app_config.enable_screen_snapshots:
                         ctr_act_screen_snapshot(
                             hub,
                             APP_CONTEXT.SCREEN_SHOT_LOCATIONS.RADIO_STREAMING)
+                    else:
+                        # rec start/stop pushed
+                        ctrl_act_rec_toggle(hub)
 
             else:
                 pass

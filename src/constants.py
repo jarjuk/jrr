@@ -100,6 +100,7 @@ class TOPICS:
         """Messages in STREAMER -topic"""
         START = "start_stream"                     # start streaming
         STOP = "stop_stream"                       # stop streaming
+        RECORDING = "recording"                    # start/stop recording
         # query stream (runner) status
         STATUS_QUERY = "status_stream"
 
@@ -333,6 +334,8 @@ class APP_CONTEXT:
         RADIO_NEXT_CHANNEL = NEXT           # Stream next channel
         RADIO_PREV_CHANNEL = PREV           # Stream prev channel
         CONFIG_ENTER = "Asetukset"          # Stream prev channel
+        REC_START = "Äänitä"                # Start recording
+        REC_STOP = "Lopeta"                 # Stop recording        
         # Config
         CONFIG_RETURN = "Palaa"            # Back to prev. level
         CONFIG_OK = "OK"                   # Back to prev. level
