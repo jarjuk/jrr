@@ -3025,6 +3025,8 @@ async def master_coro(
                 recording=msg_streamer_status.recording,
             )
             if streamer_status_changed:
+                # update screen if changes on status
+                ctrl_act_update_status(hub)
                 logger.info(
                     "streamer_status_changed: streaming/running='%s'" +
                     ", streamer-process TOBE:'%s'" +

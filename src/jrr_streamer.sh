@@ -34,7 +34,7 @@ terminator() {
 VERSION=0.1
 # 1=warning
 DEBUG=1
-TS_FORMAT="+%Y%m%d-%T"
+TS_FORMAT="+%Y%m%d_%H%M%S"
 
 # output device, one from list-devices, default  none
 AUDIO_OUT="" 
@@ -69,7 +69,8 @@ ALSA_VOLUME="95%"
 # Recording
 RTP_VIA_SDP=/tmp/jrr-rtp.sdp
 RTP_PORT=1234
-REC_FILE="$HOME/tmp/jrr-recording.wav"
+REC_FILE="$HOME/share/rec/jrr-$(date $TS_FORMAT).wav"
+# REC_FILE="$HOME/share/rec/jrr-recording.wav"
 
 # ------------------------------------------------------------------
 # Subrus
@@ -78,7 +79,7 @@ log() {
     local LEVEL=$1
     local MSG=$2
     if [ $DEBUG -ge $LEVEL ]; then
-        	echo $(date $TS_FORMAT): $0'|'$MSG 1>&2
+        	echo "$(date $TS_FORMAT): $0 |$MSG" 1>&2
     fi
 }
 
@@ -541,6 +542,13 @@ do
                 log 1 "Modify RTP_VIA_SDP=$RTP_VIA_SDP: add rtpmap directive"
                 echo "a=rtpmap:97 L16/48000/2" >> "$RTP_VIA_SDP"
             fi
+
+            # Ensure that recording directory exist
+            if [[ ! -d $(dirname $REC_FILE) ]]; then
+                log 1 "Create directory $(dirname) $REC_FILE"
+                mkdir -p "$(dirname $REC_FILE)"
+            fi
+     
             
             log 1 "record audio stream RTP_VIA_SDP=$RTP_VIA_SDP to REC_FILE=$REC_FILE"
             ffmpeg \
@@ -550,7 +558,7 @@ do
                 -i "$RTP_VIA_SDP" \
                 -c:a pcm_s16le \
                 -ar 48000 \
-                -ac 2 \                
+                -ac 2 \
                 "$REC_FILE"
             ;;
 
