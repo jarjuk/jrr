@@ -2894,7 +2894,6 @@ Processing triggers for libc-bin (2.41-12+rpt1+deb13u3) ...
 Processing triggers for libgdk-pixbuf-2.0-0:arm64 (2.42.12+dfsg-4+deb13u1) ...
 #+end_example
 
-
 ** ILI94486 driver
 
 [[https://github.com/ustropo/Python_ILI9486]]
@@ -2920,7 +2919,6 @@ ls tmp
 #+RESULTS:
 : Running in /home/pi for user 'pi' on host 'jrr5x' on Thu Jul 16 18:58:39 EEST 2026
 : Python_ILI9486
-
 
 ** Install RPI display driver from ~LCD-show~
 
@@ -3144,6 +3142,326 @@ update-alternatives: using /usr/lib/aarch64-linux-gnu/openblas-pthread/liblapack
 update-alternatives: using /usr/lib/aarch64-linux-gnu/openblas-pthread/libopenblas.so.0 to provide /usr/lib/aarch64-linux-gnu/libopenblas.so.0 (libopenblas.so.0-aarch64-linux-gnu) in auto mode
 Setting up libopenblas0:arm64 (0.3.29+ds-3) ...
 Processing triggers for libc-bin (2.41-12+rpt1+deb13u3) ...
+#+end_example
+
+** Install ~samba~: file sharing service
+:PROPERTIES:
+:header-args+: :var  PKG="samba samba-common-bin smbclient cifs-utils"
+:END:
+
+#+call: apt-update()
+
+#+RESULTS:
+#+begin_example
+Running in /home/pi host 'jrr5x' on Wed Sep 16 15:29:40 EEST 2026
+0% [Working]            Get:1 http://deb.debian.org/debian trixie InRelease [140 kB]
+0% [1 InRelease 64.8 kB/140 kB 46%] [Waiting for headers]                                                         0% [Waiting for headers]                        Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+                        Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+                        Get:4 http://archive.raspberrypi.com/debian trixie InRelease [54.8 kB]
+                        0% [Working]0% [Working]            Get:5 http://deb.debian.org/debian trixie/main armhf Packages [9246 kB]
+0% [5 Packages 731 B/9246 kB 0%]0% [5 Packages 333 kB/9246 kB 4%]0% [5 Packages 769 kB/9246 kB 8%]0% [5 Packages 983 kB/9246 kB 11%]                                  Get:6 http://archive.raspberrypi.com/debian trixie/main armhf Packages [473 kB]
+0% [5 Packages 1142 kB/9246 kB 12%] [6 Packages 1203 B/473 kB 0%]                                                                 0% [5 Packages 2017 kB/9246 kB 22%]0% [6 Packages store 0 B] [5 Packages 2040 kB/9246 kB 22%] [Waiting for headers                                                                               Get:7 http://archive.raspberrypi.com/debian trixie/main arm64 Packages [480 kB]
+0% [6 Packages store 0 B] [5 Packages 2170 kB/9246 kB 23%] [7 Packages 11.3 kB/                                                                               0% [5 Packages 2233 kB/9246 kB 24%] [7 Packages 140 kB/480 kB 29%]                                                                  0% [5 Packages 2337 kB/9246 kB 25%]0% [7 Packages store 0 B] [5 Packages 2346 kB/9246 kB 25%]                                                          0% [5 Packages 2999 kB/9246 kB 32%]0% [5 Packages 4616 kB/9246 kB 50%]0% [5 Packages 6118 kB/9246 kB 66%]0% [5 Packages 7779 kB/9246 kB 84%]0% [5 Packages 9246 kB/9246 kB 100%]0% [5 Packages 9246 kB/9246 kB 100%]                                    0% [Working]0% [5 Packages store 0 B]                         Get:8 http://deb.debian.org/debian trixie-updates/main arm64 Packages.diff/Index [4995 B]
+0% [5 Packages store 0 B] [8 Packages 4995 B/4995 B 100%]                                                         0% [5 Packages store 0 B]                         Get:9 http://deb.debian.org/debian trixie-updates/main armhf Packages.diff/Index [4995 B]
+                         Get:10 http://deb.debian.org/debian trixie-updates/main Translation-en.diff/Index [4995 B]
+46% [5 Packages store 0 B]                          Get:11 http://deb.debian.org/debian trixie-updates/main arm64 Packages T-2026-07-18-0800.33-F-2026-07-18-0800.33.pdiff [4342 B]
+46% [5 Packages store 0 B] [11 Packages 4342 B/4342 B 100%]                                                           46% [5 Packages store 0 B]                          Get:12 http://deb.debian.org/debian trixie-updates/main armhf Packages T-2026-07-18-0800.33-F-2026-07-18-0800.33.pdiff [4379 B]
+46% [5 Packages store 0 B]                          Get:11 http://deb.debian.org/debian trixie-updates/main arm64 Packages T-2026-07-18-0800.33-F-2026-07-18-0800.33.pdiff [4342 B]
+46% [5 Packages store 0 B]                          Get:12 http://deb.debian.org/debian trixie-updates/main armhf Packages T-2026-07-18-0800.33-F-2026-07-18-0800.33.pdiff [4379 B]
+46% [12 Packages rred 0 B] [5 Packages store 0 B] [Waiting for headers]                                                                       47% [5 Packages store 0 B] [Waiting for headers]                                                Get:13 http://deb.debian.org/debian trixie-updates/main Translation-en T-2026-07-18-0800.33-F-2026-07-18-0800.33.pdiff [2208 B]
+47% [5 Packages store 0 B] [13 Translation-en 2208 B/2208 B 100%]                                                                 47% [5 Packages store 0 B]                          Get:13 http://deb.debian.org/debian trixie-updates/main Translation-en T-2026-07-18-0800.33-F-2026-07-18-0800.33.pdiff [2208 B]
+47% [13 Translation-en rred 0 B] [5 Packages store 0 B]                                                       Get:14 http://deb.debian.org/debian trixie/main arm64 Packages [9614 kB]
+47% [5 Packages store 0 B] [14 Packages 158 kB/9614 kB 2%]52% [5 Packages store 0 B] [14 Packages 1596 kB/9614 kB 17%]57% [5 Packages store 0 B] [14 Packages 3274 kB/9614 kB 34%]       2271 kB/s 5s61% [5 Packages store 0 B] [14 Packages 4859 kB/9614 kB 51%]       2271 kB/s 5s66% [5 Packages store 0 B] [14 Packages 6364 kB/9614 kB 66%]       2271 kB/s 4s70% [5 Packages store 0 B] [14 Packages 7953 kB/9614 kB 83%]       2271 kB/s 3s75% [5 Packages store 0 B] [14 Packages 9568 kB/9614 kB 100%]      2271 kB/s 3s75% [5 Packages store 0 B] [14 Packages 9614 kB/9614 kB 100%]      2271 kB/s 3s75% [5 Packages store 0 B] [14 Packages 9614 kB/9614 kB 100%]      2271 kB/s 3s75% [5 Packages store 0 B] [14 Packages 9614 kB/9614 kB 100%]      2271 kB/s 3s75% [5 Packages store 0 B]                                         2271 kB/s 3s                                                                               Get:15 http://deb.debian.org/debian trixie/main Translation-en [6486 kB]
+75% [5 Packages store 0 B] [15 Translation-en 10.1 kB/6486 kB 0%]  2271 kB/s 3s                                                                               81% [5 Packages store 0 B] [15 Translation-en 2155 kB/6486 kB 33%]86% [5 Packages store 0 B] [15 Translation-en 3760 kB/6486 kB 58%]91% [5 Packages store 0 B] [15 Translation-en 5365 kB/6486 kB 83%]94% [5 Packages store 0 B] [15 Translation-en 6486 kB/6486 kB 100%]94% [5 Packages store 0 B] [15 Translation-en 6486 kB/6486 kB 100%]94% [5 Packages store 0 B] [15 Translation-en 6486 kB/6486 kB 100%]94% [5 Packages store 0 B]                                         2112 kB/s 0s                                                                               Get:16 http://deb.debian.org/debian trixie/contrib arm64 Packages [48.4 kB]
+94% [5 Packages store 0 B] [16 Packages 48.4 kB/48.4 kB 100%]      2112 kB/s 0s94% [5 Packages store 0 B]                                         2112 kB/s 0s                                                                               Get:17 http://deb.debian.org/debian trixie/contrib armhf Packages [42.6 kB]
+94% [5 Packages store 0 B] [17 Packages 28.2 kB/42.6 kB 66%]       2112 kB/s 0s94% [5 Packages store 0 B]                                         2112 kB/s 0s                                                                               Get:18 http://deb.debian.org/debian-security trixie-security/main arm64 Packages [262 kB]
+94% [5 Packages store 0 B] [18 Packages 50.4 kB/262 kB 19%]        2112 kB/s 0s95% [5 Packages store 0 B]                                         2112 kB/s 0s                                                                               Get:19 http://deb.debian.org/debian-security trixie-security/main armhf Packages [242 kB]
+95% [5 Packages store 0 B] [19 Packages 129 kB/242 kB 53%]         2112 kB/s 0s96% [19 Packages 242 kB/242 kB 100%]                               2112 kB/s 0s96% [Waiting for headers]                                          2112 kB/s 0s                                                                               Get:20 http://deb.debian.org/debian-security trixie-security/main Translation-en [160 kB]
+96% [14 Packages store 0 B] [20 Translation-en 1112 B/160 kB 1%]   2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s                                                                               Get:21 http://deb.debian.org/debian-security trixie-security/contrib arm64 Packages [3144 B]
+97% [14 Packages store 0 B] [21 Packages 0 B/3144 B 0%]            2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s                                                                               Get:22 http://deb.debian.org/debian-security trixie-security/contrib armhf Packages [3144 B]
+97% [14 Packages store 0 B] [22 Packages 3144 B/3144 B 100%]       2112 kB/s 0s97% [14 Packages store 0 B] [Waiting for headers]                  2112 kB/s 0s                                                                               Get:23 http://deb.debian.org/debian-security trixie-security/contrib Translation-en [2564 B]
+                                                                               97% [14 Packages store 0 B] [23 Translation-en 2564 B/2564 B 100%]97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                        2112 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s97% [14 Packages store 0 B]                                         124 kB/s 0s                                                                               97% [14 Packages store 0 B]97% [14 Packages store 0 B]97% [14 Packages store 0 B]97% [14 Packages store 0 B]97% [14 Packages store 0 B]                           97% [Working]97% [15 Translation-en store 0 B]97% [15 Translation-en store 0 B]97% [15 Translation-en store 0 B]97% [15 Translation-en store 0 B]97% [15 Translation-en store 0 B]97% [15 Translation-en store 0 B]97% [15 Translation-en store 0 B]97% [15 Translation-en store 0 B]97% [15 Translation-en store 0 B]97% [15 Translation-en store 0 B]                                 97% [Working]97% [16 Packages store 0 B]                           98% [Working]98% [17 Packages store 0 B]                           98% [Working]98% [18 Packages store 0 B]                           98% [Working]98% [19 Packages store 0 B]                           99% [Working]99% [20 Translation-en store 0 B]99% [20 Translation-en store 0 B]99% [20 Translation-en store 0 B]                                 99% [Working]99% [21 Packages store 0 B]                           99% [Working]99% [22 Packages store 0 B]                           100% [Working]100% [23 Translation-en store 0 B]                                  100% [Working]              Fetched 27.4 MB in 33s (821 kB/s)
+Reading package lists... 0%Reading package lists... 0%Reading package lists... 0%Reading package lists... 4%Reading package lists... 9%Reading package lists... 14%Reading package lists... 19%Reading package lists... 23%Reading package lists... 27%Reading package lists... 30%Reading package lists... 33%Reading package lists... 36%Reading package lists... 36%Reading package lists... 37%Reading package lists... 43%Reading package lists... 49%Reading package lists... 55%Reading package lists... 61%Reading package lists... 65%Reading package lists... 69%Reading package lists... 70%Reading package lists... 70%Reading package lists... 81%Reading package lists... 93%Reading package lists... 93%Reading package lists... 93%Reading package lists... 93%Reading package lists... 93%Reading package lists... 93%Reading package lists... 93%Reading package lists... 93%Reading package lists... 93%Reading package lists... 93%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 94%Reading package lists... 95%Reading package lists... 95%Reading package lists... 96%Reading package lists... 96%Reading package lists... 97%Reading package lists... 97%Reading package lists... 97%Reading package lists... 97%Reading package lists... 97%Reading package lists... 97%Reading package lists... 97%Reading package lists... 97%Reading package lists... 97%Reading package lists... 97%Reading package lists... 98%Reading package lists... 98%Reading package lists... 99%Reading package lists... 99%Reading package lists... 99%Reading package lists... Done
+#+end_example
+
+
+#+call: apt-install-doc()
+
+#+RESULTS:
+: Running 'sudo apt install -y samba samba-common-bin smbclient cifs-utils' in host 'jrr5x' on Wed Sep 16 15:31:56 EEST 2026
+: PKG=samba samba-common-bin smbclient cifs-utils
+
+#+call: apt-install()
+
+#+RESULTS:
+#+begin_example
+Running 'sudo apt install -y samba samba-common-bin smbclient cifs-utils' in host 'jrr5x' on Wed Sep 16 15:32:10 EEST 2026
+Reading package lists... 0%Reading package lists... 100%                              Building dependency tree... 0%Building dependency tree... 0%Building dependency tree... 50%Building dependency tree... 50%Building dependency tree... 53%Building dependency tree... 68%Building dependency tree... 83%Building dependency tree... 98%                                Reading state information... 0%Reading state information... 0%                                cifs-utils is already the newest version (2:7.4-1).
+Upgrading:
+[32m  libtalloc2  libwbclient0
+[0m
+Installing:
+[32m  samba  samba-common-bin  smbclient
+[0m
+Installing dependencies:
+[32m  attr             libtdb1            python3-hpack       python3-tdb
+  libarchive13t64  libtevent0t64      python3-httpcore    samba-ad-dc
+  libgpm2          liburing2          python3-httpx       samba-ad-provision
+  libldb2          python3-anyio      python3-hyperframe  samba-common
+  liblmdb0         python3-click      python3-ldb         samba-dsdb-modules
+  libncurses6      python3-dnspython  python3-markdown    samba-libs
+  libnss-winbind   python3-gpg        python3-samba       tdb-tools
+  libpam-winbind   python3-h11        python3-sniffio     winbind
+  libsmbclient0    python3-h2         python3-talloc
+[0m
+Suggested packages:
+  lrzip            python-markdown-doc  samba-vfs-glusterfs  heimdal-clients
+  gpm              ctdb                 bind9
+  python3-trio     ufw                  bind9utils
+  python3-aioquic  samba-vfs-ceph       ldb-tools
+
+Summary:
+  Upgrading: 2, Installing: 38, Removing: 0, Not Upgrading: 134
+  Download size: 15.3 MB
+  Space needed: 108 MB / 5890 MB available
+
+[33m0% [Working][0m            Get:1 http://deb.debian.org/debian trixie/main arm64 samba-common all 2:4.22.11+dfsg-0+deb13u1 [66.3 kB]
+[33m0% [1 samba-common 0 B/66.3 kB 0%][0m[33m                                  1% [Working][0m            Get:2 http://deb.debian.org/debian trixie/main arm64 libncurses6 arm64 6.5+20250216-2 [96.1 kB]
+[33m1% [2 libncurses6 0 B/96.1 kB 0%][0m[33m                                 2% [Working][0m            Get:3 http://deb.debian.org/debian trixie/main arm64 liblmdb0 arm64 0.9.31-1+b2 [43.5 kB]
+[33m2% [3 liblmdb0 8411 B/43.5 kB 19%][0m[33m                                  3% [Working][0m            Get:4 http://deb.debian.org/debian trixie/main arm64 libtalloc2 arm64 2:2.4.3+samba4.22.11+dfsg-0+deb13u1 [62.5 kB]
+[33m3% [4 libtalloc2 32.8 kB/62.5 kB 52%][0m[33m                                     3% [Working][0m            Get:5 http://deb.debian.org/debian trixie/main arm64 libtdb1 arm64 2:1.4.13+samba4.22.11+dfsg-0+deb13u1 [82.3 kB]
+[33m3% [5 libtdb1 514 B/82.3 kB 1%][0m[33m                               4% [Working][0m            Get:6 http://deb.debian.org/debian trixie/main arm64 libtevent0t64 arm64 2:0.16.2+samba4.22.11+dfsg-0+deb13u1 [76.3 kB]
+[33m4% [6 libtevent0t64 30.1 kB/76.3 kB 39%][0m[33m                                        5% [Working][0m            Get:7 http://deb.debian.org/debian trixie/main arm64 libldb2 arm64 2:2.11.0+samba4.22.11+dfsg-0+deb13u1 [173 kB]
+[33m5% [7 libldb2 2888 B/173 kB 2%][0m[33m                               7% [Working][0m            Get:8 http://deb.debian.org/debian trixie/main arm64 libwbclient0 arm64 2:4.22.11+dfsg-0+deb13u1 [71.2 kB]
+[33m7% [8 libwbclient0 14.3 kB/71.2 kB 20%][0m[33m                                       8% [Working][0m            Get:9 http://deb.debian.org/debian trixie/main arm64 samba-libs arm64 2:4.22.11+dfsg-0+deb13u1 [5648 kB]
+[33m8% [9 samba-libs 4096 B/5648 kB 0%][0m[33m16% [9 samba-libs 1692 kB/5648 kB 30%][0m[33m25% [9 samba-libs 3305 kB/5648 kB 59%][0m[33m32% [9 samba-libs 4721 kB/5648 kB 84%][0m[33m37% [9 samba-libs 5648 kB/5648 kB 100%][0m[33m                                       38% [Working][0m             Get:10 http://deb.debian.org/debian trixie/main arm64 samba-common-bin arm64 2:4.22.11+dfsg-0+deb13u1 [1250 kB]
+[33m38% [10 samba-common-bin 24.6 kB/1250 kB 2%][0m[33m                                            45% [Working][0m             Get:11 http://deb.debian.org/debian trixie/main arm64 liburing2 arm64 2.9-1 [26.2 kB]
+[33m45% [11 liburing2 5573 B/26.2 kB 21%][0m[33m                                     45% [Working][0m             Get:12 http://deb.debian.org/debian trixie/main arm64 samba arm64 2:4.22.11+dfsg-0+deb13u1 [1256 kB]
+[33m45% [12 samba 4096 B/1256 kB 0%][0m[33m                                52% [Working][0m             Get:13 http://deb.debian.org/debian trixie/main arm64 python3-ldb arm64 2:2.11.0+samba4.22.11+dfsg-0+deb13u1 [77.6 kB]
+[33m53% [13 python3-ldb 52.8 kB/77.6 kB 68%][0m[33m                                        53% [Working][0m             Get:14 http://deb.debian.org/debian trixie/main arm64 python3-tdb arm64 2:1.4.13+samba4.22.11+dfsg-0+deb13u1 [54.9 kB]
+[33m53% [14 python3-tdb 39.9 kB/54.9 kB 73%][0m[33m                                        54% [Working][0m             Get:15 http://deb.debian.org/debian trixie/main arm64 python3-talloc arm64 2:2.4.3+samba4.22.11+dfsg-0+deb13u1 [53.3 kB]
+[33m54% [15 python3-talloc 24.9 kB/53.3 kB 47%][0m[33m                                           55% [Working][0m             Get:16 http://deb.debian.org/debian trixie/main arm64 python3-samba arm64 2:4.22.11+dfsg-0+deb13u1 [2609 kB]
+[33m55% [16 python3-samba 4332 B/2609 kB 0%][0m[33m64% [16 python3-samba 1661 kB/2609 kB 64%][0m[33m                                          69% [Waiting for headers][0m                         Get:17 http://deb.debian.org/debian trixie/main arm64 python3-dnspython all 2.7.0-1 [164 kB]
+[33m69% [17 python3-dnspython 7149 B/164 kB 4%][0m[33m                                           70% [Working][0m             Get:18 http://deb.debian.org/debian trixie/main arm64 samba-dsdb-modules arm64 2:4.22.11+dfsg-0+deb13u1 [323 kB]
+[33m70% [18 samba-dsdb-modules 0 B/323 kB 0%][0m[33m                                         73% [Working][0m             Get:19 http://deb.debian.org/debian trixie/main arm64 winbind arm64 2:4.22.11+dfsg-0+deb13u1 [402 kB]
+[33m73% [19 winbind 4096 B/402 kB 1%][0m[33m                                 75% [Working][0m             Get:20 http://deb.debian.org/debian trixie/main arm64 samba-ad-dc arm64 2:4.22.11+dfsg-0+deb13u1 [80.1 kB]
+[33m75% [20 samba-ad-dc 5739 B/80.1 kB 7%][0m[33m                                      76% [Working][0m             Get:21 http://deb.debian.org/debian trixie/main arm64 attr arm64 1:2.5.2-3 [43.2 kB]
+[33m76% [21 attr 5721 B/43.2 kB 13%][0m[33m                                77% [Working][0m             Get:22 http://deb.debian.org/debian trixie/main arm64 libarchive13t64 arm64 3.7.4-4+deb13u1 [324 kB]
+[33m77% [22 libarchive13t64 0 B/324 kB 0%][0m[33m                                      79% [Working][0m             Get:23 http://deb.debian.org/debian trixie/main arm64 libgpm2 arm64 1.20.7-11+b2 [14.7 kB]
+[33m79% [23 libgpm2 4291 B/14.7 kB 29%][0m[33m                                   80% [Working][0m             Get:24 http://deb.debian.org/debian trixie/main arm64 libnss-winbind arm64 2:4.22.11+dfsg-0+deb13u1 [76.5 kB]
+[33m80% [24 libnss-winbind 4096 B/76.5 kB 5%][0m[33m                                         80% [Working][0m             Get:25 http://deb.debian.org/debian trixie/main arm64 libpam-winbind arm64 2:4.22.11+dfsg-0+deb13u1 [102 kB]
+[33m80% [25 libpam-winbind 0 B/102 kB 0%][0m[33m                                     81% [Working][0m             Get:26 http://deb.debian.org/debian trixie/main arm64 libsmbclient0 arm64 2:4.22.11+dfsg-0+deb13u1 [95.5 kB]
+[33m82% [26 libsmbclient0 8548 B/95.5 kB 9%][0m[33m                                        82% [Working][0m             Get:27 http://deb.debian.org/debian trixie/main arm64 python3-sniffio all 1.3.1-1 [7120 B]
+[33m83% [27 python3-sniffio 7120 B/7120 B 100%][0m[33m                                           83% [Working][0m             Get:28 http://deb.debian.org/debian trixie/main arm64 python3-anyio all 4.8.0-3 [63.6 kB]
+[33m83% [28 python3-anyio 4780 B/63.6 kB 8%][0m[33m                                        84% [Working][0m             Get:29 http://deb.debian.org/debian trixie/main arm64 python3-click all 8.2.0+0.really.8.1.8-1 [95.4 kB]
+[33m84% [29 python3-click 3342 B/95.4 kB 4%][0m[33m                                        85% [Working][0m             Get:30 http://deb.debian.org/debian trixie/main arm64 python3-gpg arm64 1.24.2-3 [395 kB]
+[33m85% [30 python3-gpg 2888 B/395 kB 1%][0m[33m                                     87% [Working][0m             Get:31 http://deb.debian.org/debian trixie/main arm64 python3-h11 all 0.14.0-1.1 [50.6 kB]
+[33m87% [31 python3-h11 4096 B/50.6 kB 8%][0m[33m                                      88% [Working][0m             Get:32 http://deb.debian.org/debian trixie/main arm64 python3-hpack all 4.0.0-3 [24.6 kB]
+[33m88% [32 python3-hpack 10.5 kB/24.6 kB 43%][0m[33m                                          89% [Working][0m             Get:33 http://deb.debian.org/debian trixie/main arm64 python3-hyperframe all 6.0.0-1 [14.5 kB]
+[33m89% [33 python3-hyperframe 14.5 kB/14.5 kB 100%][0m[33m                                                89% [Working][0m             Get:34 http://deb.debian.org/debian trixie/main arm64 python3-h2 all 4.2.0-1 [82.8 kB]
+[33m89% [34 python3-h2 11.7 kB/82.8 kB 14%][0m[33m                                       90% [Working][0m             Get:35 http://deb.debian.org/debian trixie/main arm64 python3-httpcore all 1.0.7-1 [44.7 kB]
+[33m90% [35 python3-httpcore 3287 B/44.7 kB 7%][0m[33m                                           91% [Working][0m             Get:36 http://deb.debian.org/debian trixie/main arm64 python3-httpx all 0.28.1-1 [76.2 kB]
+[33m91% [36 python3-httpx 2427 B/76.2 kB 3%][0m[33m                                        92% [Working][0m             Get:37 http://deb.debian.org/debian trixie/main arm64 python3-markdown all 3.7-2+deb13u1 [85.5 kB]
+[33m92% [37 python3-markdown 556 B/85.5 kB 1%][0m[33m                                          93% [Working][0m             Get:38 http://deb.debian.org/debian trixie/main arm64 samba-ad-provision all 2:4.22.11+dfsg-0+deb13u1 [508 kB]
+[33m93% [38 samba-ad-provision 676 B/508 kB 0%][0m[33m                                           96% [Waiting for headers][0m                         Get:39 http://deb.debian.org/debian trixie/main arm64 smbclient arm64 2:4.22.11+dfsg-0+deb13u1 [492 kB]
+[33m96% [39 smbclient 0 B/492 kB 0%][0m[33m                                99% [Working][0m             Get:40 http://deb.debian.org/debian trixie/main arm64 tdb-tools arm64 2:1.4.13+samba4.22.11+dfsg-0+deb13u1 [66.3 kB]
+[33m99% [40 tdb-tools 3892 B/66.3 kB 6%][0m[33m                                    100% [Working][0m              Fetched 15.3 MB in 6s (2710 kB/s)
+apt-listchanges: Reading changelogs...
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+Extracting templates from packages: 75%Extracting templates from packages: 100%
+Selecting previously unselected package samba-common.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 73150 files and directories currently installed.)
+Preparing to unpack .../00-samba-common_2%3a4.22.11+dfsg-0+deb13u1_all.deb ...
+Unpacking samba-common (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package libncurses6:arm64.
+Preparing to unpack .../01-libncurses6_6.5+20250216-2_arm64.deb ...
+Unpacking libncurses6:arm64 (6.5+20250216-2) ...
+Selecting previously unselected package liblmdb0:arm64.
+Preparing to unpack .../02-liblmdb0_0.9.31-1+b2_arm64.deb ...
+Unpacking liblmdb0:arm64 (0.9.31-1+b2) ...
+Preparing to unpack .../03-libtalloc2_2%3a2.4.3+samba4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking libtalloc2:arm64 (2:2.4.3+samba4.22.11+dfsg-0+deb13u1) over (2:2.4.3+samba4.22.10+dfsg-0+deb13u1) ...
+Selecting previously unselected package libtdb1:arm64.
+Preparing to unpack .../04-libtdb1_2%3a1.4.13+samba4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking libtdb1:arm64 (2:1.4.13+samba4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package libtevent0t64:arm64.
+Preparing to unpack .../05-libtevent0t64_2%3a0.16.2+samba4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking libtevent0t64:arm64 (2:0.16.2+samba4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package libldb2:arm64.
+Preparing to unpack .../06-libldb2_2%3a2.11.0+samba4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking libldb2:arm64 (2:2.11.0+samba4.22.11+dfsg-0+deb13u1) ...
+Preparing to unpack .../07-libwbclient0_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking libwbclient0:arm64 (2:4.22.11+dfsg-0+deb13u1) over (2:4.22.10+dfsg-0+deb13u1) ...
+Selecting previously unselected package samba-libs:arm64.
+Preparing to unpack .../08-samba-libs_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking samba-libs:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package samba-common-bin.
+Preparing to unpack .../09-samba-common-bin_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking samba-common-bin (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package liburing2:arm64.
+Preparing to unpack .../10-liburing2_2.9-1_arm64.deb ...
+Unpacking liburing2:arm64 (2.9-1) ...
+Selecting previously unselected package samba.
+Preparing to unpack .../11-samba_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking samba (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package python3-ldb.
+Preparing to unpack .../12-python3-ldb_2%3a2.11.0+samba4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking python3-ldb (2:2.11.0+samba4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package python3-tdb.
+Preparing to unpack .../13-python3-tdb_2%3a1.4.13+samba4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking python3-tdb (2:1.4.13+samba4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package python3-talloc:arm64.
+Preparing to unpack .../14-python3-talloc_2%3a2.4.3+samba4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking python3-talloc:arm64 (2:2.4.3+samba4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package python3-samba.
+Preparing to unpack .../15-python3-samba_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking python3-samba (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package python3-dnspython.
+Preparing to unpack .../16-python3-dnspython_2.7.0-1_all.deb ...
+Unpacking python3-dnspython (2.7.0-1) ...
+Selecting previously unselected package samba-dsdb-modules:arm64.
+Preparing to unpack .../17-samba-dsdb-modules_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking samba-dsdb-modules:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package winbind.
+Preparing to unpack .../18-winbind_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking winbind (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package samba-ad-dc.
+Preparing to unpack .../19-samba-ad-dc_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Adding 'diversion of /lib/systemd/system/samba-ad-dc.service to /lib/systemd/system/samba-ad-dc.service.usr-is-merged by samba-ad-dc'
+Unpacking samba-ad-dc (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package attr.
+Preparing to unpack .../20-attr_1%3a2.5.2-3_arm64.deb ...
+Unpacking attr (1:2.5.2-3) ...
+Selecting previously unselected package libarchive13t64:arm64.
+Preparing to unpack .../21-libarchive13t64_3.7.4-4+deb13u1_arm64.deb ...
+Unpacking libarchive13t64:arm64 (3.7.4-4+deb13u1) ...
+Selecting previously unselected package libgpm2:arm64.
+Preparing to unpack .../22-libgpm2_1.20.7-11+b2_arm64.deb ...
+Unpacking libgpm2:arm64 (1.20.7-11+b2) ...
+Selecting previously unselected package libnss-winbind:arm64.
+Preparing to unpack .../23-libnss-winbind_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking libnss-winbind:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package libpam-winbind:arm64.
+Preparing to unpack .../24-libpam-winbind_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking libpam-winbind:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package libsmbclient0:arm64.
+Preparing to unpack .../25-libsmbclient0_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking libsmbclient0:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package python3-sniffio.
+Preparing to unpack .../26-python3-sniffio_1.3.1-1_all.deb ...
+Unpacking python3-sniffio (1.3.1-1) ...
+Selecting previously unselected package python3-anyio.
+Preparing to unpack .../27-python3-anyio_4.8.0-3_all.deb ...
+Unpacking python3-anyio (4.8.0-3) ...
+Selecting previously unselected package python3-click.
+Preparing to unpack .../28-python3-click_8.2.0+0.really.8.1.8-1_all.deb ...
+Unpacking python3-click (8.2.0+0.really.8.1.8-1) ...
+Selecting previously unselected package python3-gpg.
+Preparing to unpack .../29-python3-gpg_1.24.2-3_arm64.deb ...
+Unpacking python3-gpg (1.24.2-3) ...
+Selecting previously unselected package python3-h11.
+Preparing to unpack .../30-python3-h11_0.14.0-1.1_all.deb ...
+Unpacking python3-h11 (0.14.0-1.1) ...
+Selecting previously unselected package python3-hpack.
+Preparing to unpack .../31-python3-hpack_4.0.0-3_all.deb ...
+Unpacking python3-hpack (4.0.0-3) ...
+Selecting previously unselected package python3-hyperframe.
+Preparing to unpack .../32-python3-hyperframe_6.0.0-1_all.deb ...
+Unpacking python3-hyperframe (6.0.0-1) ...
+Selecting previously unselected package python3-h2.
+Preparing to unpack .../33-python3-h2_4.2.0-1_all.deb ...
+Unpacking python3-h2 (4.2.0-1) ...
+Selecting previously unselected package python3-httpcore.
+Preparing to unpack .../34-python3-httpcore_1.0.7-1_all.deb ...
+Unpacking python3-httpcore (1.0.7-1) ...
+Selecting previously unselected package python3-httpx.
+Preparing to unpack .../35-python3-httpx_0.28.1-1_all.deb ...
+Unpacking python3-httpx (0.28.1-1) ...
+Selecting previously unselected package python3-markdown.
+Preparing to unpack .../36-python3-markdown_3.7-2+deb13u1_all.deb ...
+Unpacking python3-markdown (3.7-2+deb13u1) ...
+Selecting previously unselected package samba-ad-provision.
+Preparing to unpack .../37-samba-ad-provision_2%3a4.22.11+dfsg-0+deb13u1_all.deb ...
+Unpacking samba-ad-provision (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package smbclient.
+Preparing to unpack .../38-smbclient_2%3a4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking smbclient (2:4.22.11+dfsg-0+deb13u1) ...
+Selecting previously unselected package tdb-tools.
+Preparing to unpack .../39-tdb-tools_2%3a1.4.13+samba4.22.11+dfsg-0+deb13u1_arm64.deb ...
+Unpacking tdb-tools (2:1.4.13+samba4.22.11+dfsg-0+deb13u1) ...
+Setting up liblmdb0:arm64 (0.9.31-1+b2) ...
+Setting up python3-sniffio (1.3.1-1) ...
+Setting up libgpm2:arm64 (1.20.7-11+b2) ...
+Setting up python3-anyio (4.8.0-3) ...
+Setting up python3-hyperframe (6.0.0-1) ...
+Setting up python3-hpack (4.0.0-3) ...
+Setting up attr (1:2.5.2-3) ...
+Setting up libtdb1:arm64 (2:1.4.13+samba4.22.11+dfsg-0+deb13u1) ...
+Setting up samba-common (2:4.22.11+dfsg-0+deb13u1) ...
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+Creating config file /etc/samba/smb.conf with new version
+Setting up python3-click (8.2.0+0.really.8.1.8-1) ...
+Setting up libwbclient0:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+Setting up libtalloc2:arm64 (2:2.4.3+samba4.22.11+dfsg-0+deb13u1) ...
+Setting up python3-tdb (2:1.4.13+samba4.22.11+dfsg-0+deb13u1) ...
+Setting up python3-gpg (1.24.2-3) ...
+Setting up libncurses6:arm64 (6.5+20250216-2) ...
+Setting up tdb-tools (2:1.4.13+samba4.22.11+dfsg-0+deb13u1) ...
+update-alternatives: using /usr/bin/tdbbackup.tdbtools to provide /usr/bin/tdbbackup (tdbbackup) in auto mode
+Setting up python3-markdown (3.7-2+deb13u1) ...
+Setting up python3-h11 (0.14.0-1.1) ...
+Setting up python3-dnspython (2.7.0-1) ...
+Setting up samba-ad-provision (2:4.22.11+dfsg-0+deb13u1) ...
+Setting up python3-h2 (4.2.0-1) ...
+Setting up liburing2:arm64 (2.9-1) ...
+Setting up libarchive13t64:arm64 (3.7.4-4+deb13u1) ...
+Setting up libtevent0t64:arm64 (2:0.16.2+samba4.22.11+dfsg-0+deb13u1) ...
+Setting up python3-httpcore (1.0.7-1) ...
+Setting up python3-talloc:arm64 (2:2.4.3+samba4.22.11+dfsg-0+deb13u1) ...
+Setting up python3-httpx (0.28.1-1) ...
+Setting up libldb2:arm64 (2:2.11.0+samba4.22.11+dfsg-0+deb13u1) ...
+Setting up samba-libs:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+Setting up python3-ldb (2:2.11.0+samba4.22.11+dfsg-0+deb13u1) ...
+Setting up samba-common-bin (2:4.22.11+dfsg-0+deb13u1) ...
+Setting up samba-dsdb-modules:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+Setting up libsmbclient0:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+Setting up python3-samba (2:4.22.11+dfsg-0+deb13u1) ...
+Setting up samba (2:4.22.11+dfsg-0+deb13u1) ...
+Created symlink '/etc/systemd/system/smb.service' → '/usr/lib/systemd/system/smbd.service'.
+Created symlink '/etc/systemd/system/multi-user.target.wants/smbd.service' → '/usr/lib/systemd/system/smbd.service'.
+Created symlink '/etc/systemd/system/nmb.service' → '/usr/lib/systemd/system/nmbd.service'.
+Created symlink '/etc/systemd/system/multi-user.target.wants/nmbd.service' → '/usr/lib/systemd/system/nmbd.service'.
+Setting up winbind (2:4.22.11+dfsg-0+deb13u1) ...
+Created symlink '/etc/systemd/system/multi-user.target.wants/winbind.service' → '/usr/lib/systemd/system/winbind.service'.
+Setting up libnss-winbind:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+First installation detected, adding winbind to /etc/nsswitch.conf...
+Setting up smbclient (2:4.22.11+dfsg-0+deb13u1) ...
+Setting up libpam-winbind:arm64 (2:4.22.11+dfsg-0+deb13u1) ...
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+Setting up samba-ad-dc (2:4.22.11+dfsg-0+deb13u1) ...
+Removing 'diversion of /lib/systemd/system/samba-ad-dc.service to /lib/systemd/system/samba-ad-dc.service.usr-is-merged by samba-ad-dc'
+Created symlink '/etc/systemd/system/samba.service' → '/usr/lib/systemd/system/samba-ad-dc.service'.
+Created symlink '/etc/systemd/system/multi-user.target.wants/samba-ad-dc.service' → '/usr/lib/systemd/system/samba-ad-dc.service'.
+Processing triggers for libc-bin (2.41-12+rpt1+deb13u3) ...
+Processing triggers for man-db (2.13.1-1) ...
 #+end_example
 
 * Packages NOT installed
@@ -5165,7 +5483,7 @@ echo "SRC_DIR=$SRC_DIR"
 #+END_SRC
 
 #+RESULTS:
-: Running in /home/jj/work/järviradio-radio host 'eero' on su 29.12.2024 18.59.46 +0200
+: Running in /home/jj/work/jrr host 'Leo' on ke 2.9.2026 21.27.40 +0300
 : SRC_DIR=src
 
 
@@ -5214,7 +5532,7 @@ python3 src/spriter.py --help
 
 #+RESULTS:
 #+begin_example
-Running in host 'eero' on to 13.3.2025 12.01.55 +0200
+Running in host 'Leo' on ke 2.9.2026 21.28.07 +0300
 usage: spriter.py [-h] [-i INPUT_DIRECTORY] [-o OUTPUT_FILE]
                   [--icon-width ICON_WIDTH] [--icon-height ICON_HEIGHT] [-v]
 
@@ -5233,6 +5551,8 @@ options:
   -v, --verbose
 #+end_example
 
+
+
 Content of sprite input directory [[file:resources/sprite]]
 
 #+BEGIN_SRC bash :eval no-export :results output
@@ -5242,18 +5562,19 @@ ls -ltr resources/sprite
 
 #+RESULTS:
 #+begin_example
-Running in /home/jj/work/jarviradio-radio host 'eero' on su 16.3.2025 14.48.16 +0200
-total 233
--rw-rw-r-- 1 jj jj 159363 joulu  28 11:15 02-net-nok.png
--rw-rw-r-- 1 jj jj   5121 joulu  28 11:15 08-keyboard-nok.png
--rw-rw-r-- 1 jj jj   5121 joulu  28 11:15 03-stream-play.png
--rw-rw-r-- 1 jj jj   4680 joulu  28 11:16 04-stream-paused.png
--rw-rw-r-- 1 jj jj  23492 joulu  28 16:39 01-net-ok.png
--rw-rw-r-- 1 jj jj    555 tammi  17 21:57 05-dot.png
--rw-rw-r-- 1 jj jj    206 tammi  17 22:52 06-dash.png
--rw------- 1 jj jj   1460 maalis 13 13:12 07-keyboard-ok.png
--rw------- 1 jj jj    265 maalis 13 13:14 09-keyboard-nok.png
+Running in /home/jj/work/jrr host 'Leo' on ke 2.9.2026 21.28.20 +0300
+total 336
+-rw-rw-r-- 1 jj jj 159363 joulu  28  2024 02-net-nok.png
+-rw-rw-r-- 1 jj jj   5121 joulu  28  2024 03-stream-play.png
+-rw-rw-r-- 1 jj jj   4680 joulu  28  2024 04-stream-paused.png
+-rw-rw-r-- 1 jj jj  23492 joulu  28  2024 01-net-ok.png
+-rw-rw-r-- 1 jj jj    555 tammi  17  2025 05-dot.png
+-rw-rw-r-- 1 jj jj    265 maalis 16  2025 08-keyboard-nok.png
+-rw-rw-r-- 1 jj jj   1460 maalis 16  2025 07-keyboard-ok.png
+-rw-rw-r-- 1 jj jj    590 touko  27  2025 06-dash.png
+-rw-rw-r-- 1 jj jj 126789 syys    2 20:19 09-recording.png
 #+end_example
+
 
 
 
@@ -5264,8 +5585,8 @@ python3 src/spriter.py -o src/resources/icon-sprite.png
 #+END_SRC
 
 #+RESULTS:
-: Running in host 'eero' on ti 27.5.2025 08.23.18 +0300
-: parser.input_directory='/home/jj/work/jarviradio-radio/src/../resources/sprite'
+: Running in host 'Leo' on ke 2.9.2026 21.47.09 +0300
+: parser.input_directory='/home/jj/work/jrr/src/../resources/sprite'
 
 Icon sprite file created [[file:src/resources/icon-sprite.png]]
 
@@ -5275,9 +5596,11 @@ ls -ltr src/resources
 #+END_SRC
 
 #+RESULTS:
-: Running in host /home/jj/work/järviradio-radio 'eero' on pe 17.1.2025 21.53.53 +0200
-: total 5
-: -rw-rw-r-- 1 jj jj 441 joulu  29 19:00 icon-sprite.png
+: Running in host /home/jj/work/jrr 'Leo' on ke 2.9.2026 21.47.14 +0300
+: total 16
+: -rw-rw-r-- 1 jj jj 3599 touko  31  2025 error-100.png
+: -rw-rw-r-- 1 jj jj 4444 kesä    2  2025 question-100.png
+: -rw-rw-r-- 1 jj jj  620 syys    2 21:47 icon-sprite.png
 
 ** Clone driver Python_ILI9486  for 3.5" TFT display
  
@@ -5458,6 +5781,12 @@ Directory where järviradioradio v2 thumbs are found
 #+RESULTS:
 : Create DIR=jrr/bin in /home2/jrr for user 'jrr' on host='jrr5x' on Thu Jul 16 19:08:33 EEST 2026
 : Directory jrr/bin created
+
+#+call: create-dir(DIR="share")
+
+#+RESULTS:
+: Create DIR=share in /home2/jrr for user 'jrr' on host='jrr5x' on Wed Sep 16 15:38:55 EEST 2026
+: Directory share already exists
 
 ** Config path for ~jrr~ -user
 *** Ensure that we are running on target system
@@ -6901,6 +7230,889 @@ Running in /home/pi host 'jrr5' on Mon Jan 13 14:35:36 EET 2025
 /home/pi/.icons/v2/YLE-1.png - created
 #+end_example
 
+** Config ~/etc/samba/smb.conf~ to share ~/home/jrr/share~
+:PROPERTIES:
+:header-args+: :var  FILE="/etc/samba/smb.conf"
+:header-args+: :var  SVC="smbd"
+:END:
+
+
+#+BEGIN_SRC bash :eval no-export :results output
+  echo "Running in $(pwd) for user '$(whoami)' on host '$(hostname)' on $(date)"
+  echo "FILE=$FILE"
+  echo "SVC=$SVC"
+#+END_SRC
+
+#+RESULTS:
+: Running in /home2/jrr for user 'jrr' on host 'jrr5x' on Wed Sep 16 15:58:37 EEST 2026
+: FILE=/etc/samba/smb.conf
+: SVC=smbd
+
+Original ~/etc/samba/smb.conf~
+
+#+begin_example
+Running in /home2/jrr host 'jrr5x' on Wed Sep 16 15:44:45 EEST 2026
+FILE=/etc/samba/smb.conf
+#
+# Sample configuration file for the Samba suite for Debian GNU/Linux.
+#
+#
+# This is the main Samba configuration file. You should read the
+# smb.conf(5) manual page in order to understand the options listed
+# here. Samba has a huge number of configurable options most of which 
+# are not shown in this example
+#
+# Some options that are often worth tuning have been included as
+# commented-out examples in this file.
+#  - When such options are commented with ";", the proposed setting
+#    differs from the default Samba behaviour
+#  - When commented with "#", the proposed setting is the default
+#    behaviour of Samba but the option is considered important
+#    enough to be mentioned here
+#
+# NOTE: Whenever you modify this file you should run the command
+# "testparm" to check that you have not made any basic syntactic 
+# errors. 
+
+#======================= Global Settings =======================
+
+[global]
+
+## Browsing/Identification ###
+
+# Change this to the workgroup/NT-domain name your Samba server will part of
+   workgroup = WORKGROUP
+
+#### Networking ####
+
+# The specific set of interfaces / networks to bind to
+# This can be either the interface name or an IP address/netmask;
+# interface names are normally preferred
+;   interfaces = 127.0.0.0/8 eth0
+
+# Only bind to the named interfaces and/or networks; you must use the
+# 'interfaces' option above to use this.
+# It is recommended that you enable this feature if your Samba machine is
+# not protected by a firewall or is a firewall itself.  However, this
+# option cannot handle dynamic or non-broadcast interfaces correctly.
+;   bind interfaces only = yes
+
+
+
+#### Debugging/Accounting ####
+
+# This tells Samba to use a separate log file for each machine
+# that connects
+   log file = /var/log/samba/log.%m
+
+# Cap the size of the individual log files (in KiB).
+   max log size = 1000
+
+# We want Samba to only log to /var/log/samba/log.{smbd,nmbd}.
+# Append syslog@1 if you want important messages to be sent to syslog too.
+   logging = file
+
+# Do something sensible when Samba crashes: mail the admin a backtrace
+   panic action = /usr/share/samba/panic-action %d
+
+
+####### Authentication #######
+
+# Server role. Defines in which mode Samba will operate. Possible
+# values are "standalone server", "member server", "classic primary
+# domain controller", "classic backup domain controller", "active
+# directory domain controller". 
+#
+# Most people will want "standalone server" or "member server".
+# Running as "active directory domain controller" will require first
+# running "samba-tool domain provision" to wipe databases and create a
+# new domain.
+   server role = standalone server
+
+   obey pam restrictions = yes
+
+# This boolean parameter controls whether Samba attempts to sync the Unix
+# password with the SMB password when the encrypted SMB password in the
+# passdb is changed.
+   unix password sync = yes
+
+# For Unix password sync to work on a Debian GNU/Linux system, the following
+# parameters must be set (thanks to Ian Kahan <<kahan@informatik.tu-muenchen.de> for
+# sending the correct chat script for the passwd program in Debian Sarge).
+   passwd program = /usr/bin/passwd %u
+   passwd chat = *Enter\snew\s*\spassword:* %n\n *Retype\snew\s*\spassword:* %n\n *password\supdated\ssuccessfully* .
+
+# This boolean controls whether PAM will be used for password changes
+# when requested by an SMB client instead of the program listed in
+# 'passwd program'. The default is 'no'.
+   pam password change = yes
+
+# This option controls how unsuccessful authentication attempts are mapped
+# to anonymous connections
+   map to guest = bad user
+
+########## Domains ###########
+
+#
+# The following settings only takes effect if 'server role = classic
+# primary domain controller', 'server role = classic backup domain controller'
+# or 'domain logons' is set 
+#
+
+# It specifies the location of the user's
+# profile directory from the client point of view) The following
+# required a [profiles] share to be setup on the samba server (see
+# below)
+;   logon path = \\%N\profiles\%U
+# Another common choice is storing the profile in the user's home directory
+# (this is Samba's default)
+#   logon path = \\%N\%U\profile
+
+# The following setting only takes effect if 'domain logons' is set
+# It specifies the location of a user's home directory (from the client
+# point of view)
+;   logon drive = H:
+#   logon home = \\%N\%U
+
+# The following setting only takes effect if 'domain logons' is set
+# It specifies the script to run during logon. The script must be stored
+# in the [netlogon] share
+# NOTE: Must be store in 'DOS' file format convention
+;   logon script = logon.cmd
+
+# This allows Unix users to be created on the domain controller via the SAMR
+# RPC pipe.  The example command creates a user account with a disabled Unix
+# password; please adapt to your needs
+; add user script = /usr/sbin/useradd --create-home %u
+
+# This allows machine accounts to be created on the domain controller via the 
+# SAMR RPC pipe.  
+# The following assumes a "machines" group exists on the system
+; add machine script  = /usr/sbin/useradd -g machines -c "%u machine account" -d /var/lib/samba -s /bin/false %u
+
+# This allows Unix groups to be created on the domain controller via the SAMR
+# RPC pipe.  
+; add group script = /usr/sbin/addgroup --force-badname %g
+
+############ Misc ############
+
+# Using the following line enables you to customise your configuration
+# on a per machine basis. The %m gets replaced with the netbios name
+# of the machine that is connecting
+;   include = /home/samba/etc/smb.conf.%m
+
+# Some defaults for winbind (make sure you're not using the ranges
+# for something else.)
+;   idmap config * :              backend = tdb
+;   idmap config * :              range   = 3000-7999
+;   idmap config YOURDOMAINHERE : backend = tdb
+;   idmap config YOURDOMAINHERE : range   = 100000-999999
+;   template shell = /bin/bash
+
+# Setup usershare options to enable non-root users to share folders
+# with the net usershare command.
+
+# Maximum number of usershare. 0 means that usershare is disabled.
+#   usershare max shares = 100
+
+# Allow users who've been granted usershare privileges to create
+# public shares, not just authenticated ones
+   usershare allow guests = yes
+
+#======================= Share Definitions =======================
+
+[homes]
+   comment = Home Directories
+   browseable = no
+
+# By default, the home directories are exported read-only. Change the
+# next parameter to 'no' if you want to be able to write to them.
+   read only = yes
+
+# File creation mask is set to 0700 for security reasons. If you want to
+# create files with group=rw permissions, set next parameter to 0775.
+   create mask = 0700
+
+# Directory creation mask is set to 0700 for security reasons. If you want to
+# create dirs. with group=rw permissions, set next parameter to 0775.
+   directory mask = 0700
+
+# By default, \\server\username shares can be connected to by anyone
+# with access to the samba server.
+# The following parameter makes sure that only "username" can connect
+# to \\server\username
+# This might need tweaking when using external authentication schemes
+   valid users = %S
+
+# Un-comment the following and create the netlogon directory for Domain Logons
+# (you need to configure Samba to act as a domain controller too.)
+;[netlogon]
+;   comment = Network Logon Service
+;   path = /home/samba/netlogon
+;   guest ok = yes
+;   read only = yes
+
+# Un-comment the following and create the profiles directory to store
+# users profiles (see the "logon path" option above)
+# (you need to configure Samba to act as a domain controller too.)
+# The path below should be writable by all users so that their
+# profile directory may be created the first time they log on
+;[profiles]
+;   comment = Users profiles
+;   path = /home/samba/profiles
+;   guest ok = no
+;   browseable = no
+;   create mask = 0600
+;   directory mask = 0700
+
+[printers]
+   comment = All Printers
+   browseable = no
+   path = /var/tmp
+   printable = yes
+   guest ok = no
+   read only = yes
+   create mask = 0700
+
+# Windows clients look for this share name as a source of downloadable
+# printer drivers
+[print$]
+   comment = Printer Drivers
+   path = /var/lib/samba/printers
+   browseable = yes
+   read only = yes
+   guest ok = no
+# Uncomment to allow remote administration of Windows print drivers.
+# You may need to replace 'lpadmin' with the name of the group your
+# admin users are members of.
+# Please note that you also need to set appropriate Unix permissions
+# to the drivers directory for these users to have write rights in it
+;   write list = root, @lpadmin
+
+#+end_example
+
+*** Add share
+*User pi* 
+#+BEGIN_SRC bash :eval no-export :results output :dir /ssh:pi@jrr5x.local:
+echo "Running in $(pwd) for user '$(whoami)' on host '$(hostname)' on $(date)"
+echo FILE=$FILE
+START="added from org-document jrr-rpi.org - start"
+END="added from org-document jrr-rpi.org - end"
+
+echo "modifying $FILE on host '$(hostname)' $(ls -ltr $FILE)"
+
+sudo sed -i -e "/$START/,/$END/d" $FILE
+
+cat <<HERE | sudo tee -a $FILE
+# $START
+[Järviradioradio äänitykset]
+path = /home2/jrr/share
+browseable = yes
+writable = yes
+guest ok = yes
+public = yes
+force user = jrr
+create mask = 0664
+directory mask = 0775
+# $END
+HERE
+
+#+END_SRC
+
+#+RESULTS:
+#+begin_example
+Running in /home/pi for user 'pi' on host 'jrr5x' on Wed Sep 16 16:05:36 EEST 2026
+FILE=/etc/samba/smb.conf
+modifying /etc/samba/smb.conf on host 'jrr5x' -rw-r--r-- 1 root root 8868 Sep 16 16:01 /etc/samba/smb.conf
+# added from org-document jrr-rpi.org - start
+[Järviradioradio äänitykset]
+path = /home2/jrr/share
+browseable = yes
+writable = yes
+guest ok = yes
+public = yes
+force user = jrr
+create mask = 0664
+directory mask = 0775
+# added from org-document jrr-rpi.org - end
+#+end_example
+Show result - ensure that configs correct
+#+call: show-FILE()
+
+#+RESULTS:
+#+begin_example
+Running in /home2/jrr host 'jrr5x' on Wed Sep 16 15:57:33 EEST 2026
+FILE=/etc/samba/smb.conf
+#
+# Sample configuration file for the Samba suite for Debian GNU/Linux.
+#
+#
+# This is the main Samba configuration file. You should read the
+# smb.conf(5) manual page in order to understand the options listed
+# here. Samba has a huge number of configurable options most of which 
+# are not shown in this example
+#
+# Some options that are often worth tuning have been included as
+# commented-out examples in this file.
+#  - When such options are commented with ";", the proposed setting
+#    differs from the default Samba behaviour
+#  - When commented with "#", the proposed setting is the default
+#    behaviour of Samba but the option is considered important
+#    enough to be mentioned here
+#
+# NOTE: Whenever you modify this file you should run the command
+# "testparm" to check that you have not made any basic syntactic 
+# errors. 
+
+#======================= Global Settings =======================
+
+[global]
+
+## Browsing/Identification ###
+
+# Change this to the workgroup/NT-domain name your Samba server will part of
+   workgroup = WORKGROUP
+
+#### Networking ####
+
+# The specific set of interfaces / networks to bind to
+# This can be either the interface name or an IP address/netmask;
+# interface names are normally preferred
+;   interfaces = 127.0.0.0/8 eth0
+
+# Only bind to the named interfaces and/or networks; you must use the
+# 'interfaces' option above to use this.
+# It is recommended that you enable this feature if your Samba machine is
+# not protected by a firewall or is a firewall itself.  However, this
+# option cannot handle dynamic or non-broadcast interfaces correctly.
+;   bind interfaces only = yes
+
+
+
+#### Debugging/Accounting ####
+
+# This tells Samba to use a separate log file for each machine
+# that connects
+   log file = /var/log/samba/log.%m
+
+# Cap the size of the individual log files (in KiB).
+   max log size = 1000
+
+# We want Samba to only log to /var/log/samba/log.{smbd,nmbd}.
+# Append syslog@1 if you want important messages to be sent to syslog too.
+   logging = file
+
+# Do something sensible when Samba crashes: mail the admin a backtrace
+   panic action = /usr/share/samba/panic-action %d
+
+
+####### Authentication #######
+
+# Server role. Defines in which mode Samba will operate. Possible
+# values are "standalone server", "member server", "classic primary
+# domain controller", "classic backup domain controller", "active
+# directory domain controller". 
+#
+# Most people will want "standalone server" or "member server".
+# Running as "active directory domain controller" will require first
+# running "samba-tool domain provision" to wipe databases and create a
+# new domain.
+   server role = standalone server
+
+   obey pam restrictions = yes
+
+# This boolean parameter controls whether Samba attempts to sync the Unix
+# password with the SMB password when the encrypted SMB password in the
+# passdb is changed.
+   unix password sync = yes
+
+# For Unix password sync to work on a Debian GNU/Linux system, the following
+# parameters must be set (thanks to Ian Kahan <<kahan@informatik.tu-muenchen.de> for
+# sending the correct chat script for the passwd program in Debian Sarge).
+   passwd program = /usr/bin/passwd %u
+   passwd chat = *Enter\snew\s*\spassword:* %n\n *Retype\snew\s*\spassword:* %n\n *password\supdated\ssuccessfully* .
+
+# This boolean controls whether PAM will be used for password changes
+# when requested by an SMB client instead of the program listed in
+# 'passwd program'. The default is 'no'.
+   pam password change = yes
+
+# This option controls how unsuccessful authentication attempts are mapped
+# to anonymous connections
+   map to guest = bad user
+
+########## Domains ###########
+
+#
+# The following settings only takes effect if 'server role = classic
+# primary domain controller', 'server role = classic backup domain controller'
+# or 'domain logons' is set 
+#
+
+# It specifies the location of the user's
+# profile directory from the client point of view) The following
+# required a [profiles] share to be setup on the samba server (see
+# below)
+;   logon path = \\%N\profiles\%U
+# Another common choice is storing the profile in the user's home directory
+# (this is Samba's default)
+#   logon path = \\%N\%U\profile
+
+# The following setting only takes effect if 'domain logons' is set
+# It specifies the location of a user's home directory (from the client
+# point of view)
+;   logon drive = H:
+#   logon home = \\%N\%U
+
+# The following setting only takes effect if 'domain logons' is set
+# It specifies the script to run during logon. The script must be stored
+# in the [netlogon] share
+# NOTE: Must be store in 'DOS' file format convention
+;   logon script = logon.cmd
+
+# This allows Unix users to be created on the domain controller via the SAMR
+# RPC pipe.  The example command creates a user account with a disabled Unix
+# password; please adapt to your needs
+; add user script = /usr/sbin/useradd --create-home %u
+
+# This allows machine accounts to be created on the domain controller via the 
+# SAMR RPC pipe.  
+# The following assumes a "machines" group exists on the system
+; add machine script  = /usr/sbin/useradd -g machines -c "%u machine account" -d /var/lib/samba -s /bin/false %u
+
+# This allows Unix groups to be created on the domain controller via the SAMR
+# RPC pipe.  
+; add group script = /usr/sbin/addgroup --force-badname %g
+
+############ Misc ############
+
+# Using the following line enables you to customise your configuration
+# on a per machine basis. The %m gets replaced with the netbios name
+# of the machine that is connecting
+;   include = /home/samba/etc/smb.conf.%m
+
+# Some defaults for winbind (make sure you're not using the ranges
+# for something else.)
+;   idmap config * :              backend = tdb
+;   idmap config * :              range   = 3000-7999
+;   idmap config YOURDOMAINHERE : backend = tdb
+;   idmap config YOURDOMAINHERE : range   = 100000-999999
+;   template shell = /bin/bash
+
+# Setup usershare options to enable non-root users to share folders
+# with the net usershare command.
+
+# Maximum number of usershare. 0 means that usershare is disabled.
+#   usershare max shares = 100
+
+# Allow users who've been granted usershare privileges to create
+# public shares, not just authenticated ones
+   usershare allow guests = yes
+
+#======================= Share Definitions =======================
+
+[homes]
+   comment = Home Directories
+   browseable = no
+
+# By default, the home directories are exported read-only. Change the
+# next parameter to 'no' if you want to be able to write to them.
+   read only = yes
+
+# File creation mask is set to 0700 for security reasons. If you want to
+# create files with group=rw permissions, set next parameter to 0775.
+   create mask = 0700
+
+# Directory creation mask is set to 0700 for security reasons. If you want to
+# create dirs. with group=rw permissions, set next parameter to 0775.
+   directory mask = 0700
+
+# By default, \\server\username shares can be connected to by anyone
+# with access to the samba server.
+# The following parameter makes sure that only "username" can connect
+# to \\server\username
+# This might need tweaking when using external authentication schemes
+   valid users = %S
+
+# Un-comment the following and create the netlogon directory for Domain Logons
+# (you need to configure Samba to act as a domain controller too.)
+;[netlogon]
+;   comment = Network Logon Service
+;   path = /home/samba/netlogon
+;   guest ok = yes
+;   read only = yes
+
+# Un-comment the following and create the profiles directory to store
+# users profiles (see the "logon path" option above)
+# (you need to configure Samba to act as a domain controller too.)
+# The path below should be writable by all users so that their
+# profile directory may be created the first time they log on
+;[profiles]
+;   comment = Users profiles
+;   path = /home/samba/profiles
+;   guest ok = no
+;   browseable = no
+;   create mask = 0600
+;   directory mask = 0700
+
+[printers]
+   comment = All Printers
+   browseable = no
+   path = /var/tmp
+   printable = yes
+   guest ok = no
+   read only = yes
+   create mask = 0700
+
+# Windows clients look for this share name as a source of downloadable
+# printer drivers
+[print$]
+   comment = Printer Drivers
+   path = /var/lib/samba/printers
+   browseable = yes
+   read only = yes
+   guest ok = no
+# Uncomment to allow remote administration of Windows print drivers.
+# You may need to replace 'lpadmin' with the name of the group your
+# admin users are members of.
+# Please note that you also need to set appropriate Unix permissions
+# to the drivers directory for these users to have write rights in it
+;   write list = root, @lpadmin
+
+# added from org-document jrr-rpi.org - start
+[Järviradioradio äänitykset]
+path = /home2/jrr/share
+browseable = yes
+writable = yes
+guest_ok = yes
+force_user = jrr
+create mask = 0664
+directory mask = 0775
+# added from org-document jrr-rpi.org - end
+#+end_example
+
+*** Comment out unnecassary sections
+
+#+BEGIN_SRC bash :eval no-export :results output
+echo "Running in $(pwd) for user '$(whoami)' on host '$(hostname)' on $(date)"
+#+END_SRC
+
+#+RESULTS:
+: Running in /home2/jrr for user 'jrr' on host 'jrr5x' on Wed Sep 16 16:14:55 EEST 2026
+
+# Not USED: it shows homes is commented out
+#call: samba-comment-section(SECTION="homes")
+
+Need to comment also section name 'homes'
+
+#+RESULTS:
+: Running in /home2/jrr for user 'jrr' on host 'jrr5x' on Wed Sep 16 16:24:04 EEST 2026
+: FILE=/etc/samba/smb.conf
+: SECTION=homes
+
+#+call: samba-comment-section(SECTION="printers")
+
+#+RESULTS:
+: Running in /home2/jrr for user 'jrr' on host 'jrr5x' on Wed Sep 16 16:19:16 EEST 2026
+: FILE=/etc/samba/smb.conf
+: SECTION=printers
+
+#+call: samba-comment-section(SECTION="print\\$")
+
+#+RESULTS:
+: Running in /home2/jrr for user 'jrr' on host 'jrr5x' on Wed Sep 16 16:19:24 EEST 2026
+: FILE=/etc/samba/smb.conf
+: SECTION=print\$
+
+#+call: show-FILE()
+
+#+RESULTS:
+#+begin_example
+Running in /home2/jrr host 'jrr5x' on Wed Sep 16 16:33:48 EEST 2026
+FILE=/etc/samba/smb.conf
+#
+# Sample configuration file for the Samba suite for Debian GNU/Linux.
+#
+#
+# This is the main Samba configuration file. You should read the
+# smb.conf(5) manual page in order to understand the options listed
+# here. Samba has a huge number of configurable options most of which 
+# are not shown in this example
+#
+# Some options that are often worth tuning have been included as
+# commented-out examples in this file.
+#  - When such options are commented with ";", the proposed setting
+#    differs from the default Samba behaviour
+#  - When commented with "#", the proposed setting is the default
+#    behaviour of Samba but the option is considered important
+#    enough to be mentioned here
+#
+# NOTE: Whenever you modify this file you should run the command
+# "testparm" to check that you have not made any basic syntactic 
+# errors. 
+
+#======================= Global Settings =======================
+
+[global]
+
+## Browsing/Identification ###
+
+# Change this to the workgroup/NT-domain name your Samba server will part of
+   workgroup = WORKGROUP
+
+#### Networking ####
+
+# The specific set of interfaces / networks to bind to
+# This can be either the interface name or an IP address/netmask;
+# interface names are normally preferred
+;   interfaces = 127.0.0.0/8 eth0
+
+# Only bind to the named interfaces and/or networks; you must use the
+# 'interfaces' option above to use this.
+# It is recommended that you enable this feature if your Samba machine is
+# not protected by a firewall or is a firewall itself.  However, this
+# option cannot handle dynamic or non-broadcast interfaces correctly.
+;   bind interfaces only = yes
+
+
+
+#### Debugging/Accounting ####
+
+# This tells Samba to use a separate log file for each machine
+# that connects
+   log file = /var/log/samba/log.%m
+
+# Cap the size of the individual log files (in KiB).
+   max log size = 1000
+
+# We want Samba to only log to /var/log/samba/log.{smbd,nmbd}.
+# Append syslog@1 if you want important messages to be sent to syslog too.
+   logging = file
+
+# Do something sensible when Samba crashes: mail the admin a backtrace
+   panic action = /usr/share/samba/panic-action %d
+
+
+####### Authentication #######
+
+# Server role. Defines in which mode Samba will operate. Possible
+# values are "standalone server", "member server", "classic primary
+# domain controller", "classic backup domain controller", "active
+# directory domain controller". 
+#
+# Most people will want "standalone server" or "member server".
+# Running as "active directory domain controller" will require first
+# running "samba-tool domain provision" to wipe databases and create a
+# new domain.
+   server role = standalone server
+
+   obey pam restrictions = yes
+
+# This boolean parameter controls whether Samba attempts to sync the Unix
+# password with the SMB password when the encrypted SMB password in the
+# passdb is changed.
+   unix password sync = yes
+
+# For Unix password sync to work on a Debian GNU/Linux system, the following
+# parameters must be set (thanks to Ian Kahan <<kahan@informatik.tu-muenchen.de> for
+# sending the correct chat script for the passwd program in Debian Sarge).
+   passwd program = /usr/bin/passwd %u
+   passwd chat = *Enter\snew\s*\spassword:* %n\n *Retype\snew\s*\spassword:* %n\n *password\supdated\ssuccessfully* .
+
+# This boolean controls whether PAM will be used for password changes
+# when requested by an SMB client instead of the program listed in
+# 'passwd program'. The default is 'no'.
+   pam password change = yes
+
+# This option controls how unsuccessful authentication attempts are mapped
+# to anonymous connections
+   map to guest = bad user
+
+########## Domains ###########
+
+#
+# The following settings only takes effect if 'server role = classic
+# primary domain controller', 'server role = classic backup domain controller'
+# or 'domain logons' is set 
+#
+
+# It specifies the location of the user's
+# profile directory from the client point of view) The following
+# required a [profiles] share to be setup on the samba server (see
+# below)
+;   logon path = \\%N\profiles\%U
+# Another common choice is storing the profile in the user's home directory
+# (this is Samba's default)
+#   logon path = \\%N\%U\profile
+
+# The following setting only takes effect if 'domain logons' is set
+# It specifies the location of a user's home directory (from the client
+# point of view)
+;   logon drive = H:
+#   logon home = \\%N\%U
+
+# The following setting only takes effect if 'domain logons' is set
+# It specifies the script to run during logon. The script must be stored
+# in the [netlogon] share
+# NOTE: Must be store in 'DOS' file format convention
+;   logon script = logon.cmd
+
+# This allows Unix users to be created on the domain controller via the SAMR
+# RPC pipe.  The example command creates a user account with a disabled Unix
+# password; please adapt to your needs
+; add user script = /usr/sbin/useradd --create-home %u
+
+# This allows machine accounts to be created on the domain controller via the 
+# SAMR RPC pipe.  
+# The following assumes a "machines" group exists on the system
+; add machine script  = /usr/sbin/useradd -g machines -c "%u machine account" -d /var/lib/samba -s /bin/false %u
+
+# This allows Unix groups to be created on the domain controller via the SAMR
+# RPC pipe.  
+; add group script = /usr/sbin/addgroup --force-badname %g
+
+############ Misc ############
+
+# Using the following line enables you to customise your configuration
+# on a per machine basis. The %m gets replaced with the netbios name
+# of the machine that is connecting
+;   include = /home/samba/etc/smb.conf.%m
+
+# Some defaults for winbind (make sure you're not using the ranges
+# for something else.)
+;   idmap config * :              backend = tdb
+;   idmap config * :              range   = 3000-7999
+;   idmap config YOURDOMAINHERE : backend = tdb
+;   idmap config YOURDOMAINHERE : range   = 100000-999999
+;   template shell = /bin/bash
+
+# Setup usershare options to enable non-root users to share folders
+# with the net usershare command.
+
+# Maximum number of usershare. 0 means that usershare is disabled.
+#   usershare max shares = 100
+
+# Allow users who've been granted usershare privileges to create
+# public shares, not just authenticated ones
+   usershare allow guests = yes
+
+#======================= Share Definitions =======================
+
+#[homes]
+#   comment = Home Directories
+#   browseable = no
+#
+## By default, the home directories are exported read-only. Change the
+## next parameter to 'no' if you want to be able to write to them.
+#   read only = yes
+#
+## File creation mask is set to 0700 for security reasons. If you want to
+## create files with group=rw permissions, set next parameter to 0775.
+#   create mask = 0700
+#
+## Directory creation mask is set to 0700 for security reasons. If you want to
+## create dirs. with group=rw permissions, set next parameter to 0775.
+#   directory mask = 0700
+#
+## By default, \\server\username shares can be connected to by anyone
+## with access to the samba server.
+## The following parameter makes sure that only "username" can connect
+## to \\server\username
+## This might need tweaking when using external authentication schemes
+#   valid users = %S
+#
+## Un-comment the following and create the netlogon directory for Domain Logons
+## (you need to configure Samba to act as a domain controller too.)
+#;[netlogon]
+#;   comment = Network Logon Service
+#;   path = /home/samba/netlogon
+#;   guest ok = yes
+#;   read only = yes
+#
+## Un-comment the following and create the profiles directory to store
+## users profiles (see the "logon path" option above)
+## (you need to configure Samba to act as a domain controller too.)
+## The path below should be writable by all users so that their
+## profile directory may be created the first time they log on
+#;[profiles]
+#;   comment = Users profiles
+#;   path = /home/samba/profiles
+#;   guest ok = no
+#;   browseable = no
+#;   create mask = 0600
+#;   directory mask = 0700
+#
+[printers]
+#   comment = All Printers
+#   browseable = no
+#   path = /var/tmp
+#   printable = yes
+#   guest ok = no
+#   read only = yes
+#   create mask = 0700
+#
+## Windows clients look for this share name as a source of downloadable
+## printer drivers
+[print$]
+#   comment = Printer Drivers
+#   path = /var/lib/samba/printers
+#   browseable = yes
+#   read only = yes
+#   guest ok = no
+## Uncomment to allow remote administration of Windows print drivers.
+## You may need to replace 'lpadmin' with the name of the group your
+## admin users are members of.
+## Please note that you also need to set appropriate Unix permissions
+## to the drivers directory for these users to have write rights in it
+#;   write list = root, @lpadmin
+#
+## added from org-document jrr-rpi.org - start
+[Järviradioradio äänitykset]
+path = /home2/jrr/share
+browseable = yes
+writable = yes
+guest ok = yes
+public = yes
+force user = jrr
+create mask = 0664
+directory mask = 0775
+# added from org-document jrr-rpi.org - end
+#+end_example
+*** Restart ~smdb~ service
+#+call: svc-status()
+
+#+RESULTS:
+#+begin_example
+Running in /home2/jrr for user 'jrr' host 'jrr5x' on Wed Sep 16 16:24:46 EEST 2026
+● smbd.service - Samba SMB Daemon
+     Loaded: loaded (/usr/lib/systemd/system/smbd.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-09-16 16:20:05 EEST; 4min 41s ago
+ Invocation: d672771f785143c6b0c2a1d7aba26fd5
+       Docs: man:smbd(8)
+             man:samba(7)
+             man:smb.conf(5)
+    Process: 6445 ExecCondition=/usr/share/samba/is-configured smb (code=exited, status=0/SUCCESS)
+    Process: 6448 ExecStartPre=/usr/share/samba/update-apparmor-samba-profile (code=exited, status=0/SUCCESS)
+   Main PID: 6450 (smbd)
+     Status: "smbd: ready to serve connections..."
+      Tasks: 5 (limit: 806)
+        CPU: 13.280s
+     CGroup: /system.slice/smbd.service
+             ├─6450 /usr/sbin/smbd --foreground --no-process-group
+             ├─6453 "smbd: notifyd" .
+             ├─6454 "smbd: cleanupd "
+             ├─6463 "smbd: client [192.168.1.3]"
+             └─6464 "smbd: client [192.168.1.3]"
+
+Sep 16 16:20:03 jrr5x systemd[1]: Starting smbd.service - Samba SMB Daemon...
+Sep 16 16:20:05 jrr5x systemd[1]: Started smbd.service - Samba SMB Daemon.
+#+end_example
+
+#+call: svc-restart()
+
+#+RESULTS:
+: Restart SVC=smbd in host jrr5x for user 'jrr' on Wed Sep 16 16:33:56 EEST 2026
+
 ** Deploy app source
 
 
@@ -6923,9 +8135,9 @@ Create factory reset target ~jrr/src.init~
 
 #+RESULTS:
 #+begin_example
-Rsync SDIR=src/ from host=Leo to REMOTE=jrr5_user:jrr/src.init/ on ma 31.8.2026 14.46.43 +0300
+Rsync SDIR=src/ from host=Leo to REMOTE=jrr5_user:jrr/src.init/ on ke 2.9.2026 22.09.52 +0300
 rsync -a --delete --update --verbose --checksum --recursive src/ jrr5_user:jrr/src.init/
-total 632
+total 668
 -rw-rw-r-- 1 jj jj   6032 joulu   9  2024 epd2in13b_V3.py
 -rw-rw-r-- 1 jj jj   5904 joulu   9  2024 epd2in13bc.py
 drwxrwxr-x 3 jj jj   4096 joulu   9  2024 lib
@@ -6962,7 +8174,6 @@ drwxrwxr-x 3 jj jj   4096 kesä    9  2025 cnf
 -rw-rw-r-- 1 jj jj   1393 heinä   2  2025 github.py
 -rw-rw-r-- 1 jj jj   3398 huhti  18 18:09 tft_ili9486.py
 -rw-rw-r-- 1 jj jj  11478 huhti  24 20:04 channel_manager.py
--rw-rw-r-- 1 jj jj   9503 huhti  24 20:26 streamer_coro.py
 -rw-rw-r-- 1 jj jj    838 huhti  24 20:27 helpers.py
 drwxrwxr-x 4 jj jj   4096 huhti  26 16:56 Python_ILI9486
 -rw-rw-r-- 1 jj jj   9060 huhti  27 10:55 utils.py
@@ -6975,24 +8186,24 @@ drwxrwxr-x 4 jj jj   4096 huhti  26 16:56 Python_ILI9486
 -rw-rw-r-- 1 jj jj   7924 heinä  16 22:35 gpio_coro.py
 -rw-rw-r-- 1 jj jj   5877 heinä  17 10:54 kb_coro.py
 -rw-rw-r-- 1 jj jj  22495 elo    24 11:17 messages.py
--rw-rw-r-- 1 jj jj  23650 elo    24 12:06 screen_coro.py
 -rw-rw-r-- 1 jj jj 116506 elo    31 12:07 jrr_radio.py
--rw-rw-r-- 1 jj jj  46322 elo    31 12:25 screen.py
 -rw-rw-r-- 1 jj jj  15803 elo    31 12:34 firmware.py
--rw-rw-r-- 1 jj jj      5 elo    31 14:31 VERSION
--rw-rw-r-- 1 jj jj  18973 elo    31 14:33 constants.py
-drwxrwxr-x 2 jj jj   4096 elo    31 14:33 __pycache__
 -rw-rw-r-- 1 jj jj    726 elo    31 14:35 RELEASES
--rwxr-xr-x 1 jj jj  19419 elo    31 14:45 jrr_streamer.sh
+-rw-rw-r-- 1 jj jj     10 elo    31 14:52 VERSION
+-rwxr-xr-x 1 jj jj  20854 syys    2 14:42 jrr_streamer.sh
+-rw-rw-r-- 1 jj jj   5584 syys    2 15:49 jj.py
+-rw-rw-r-- 1 jj jj   9521 syys    2 16:11 streamer_coro.py
+-rw-rw-r-- 1 jj jj  19474 syys    2 21:58 constants.py
+-rw-rw-r-- 1 jj jj  46959 syys    2 22:04 screen.py
+drwxrwxr-x 2 jj jj   4096 syys    2 22:04 __pycache__
+-rw-rw-r-- 1 jj jj  23708 syys    2 22:09 screen_coro.py
+-rw-rw-r-- 1 jj jj  23708 syys    2 22:09 flycheck_screen_coro.py
 sending incremental file list
 deleting bin/jrr.sh
-deleting bin/bin
 deleting bin/
 ./
-RELEASES
-VERSION
-constants.py
-jrr_streamer.sh
+flycheck_screen_coro.py
+screen_coro.py
 deleting Python_ILI9486/__pycache__/ILI9486.cpython-313.pyc
 deleting __pycache__/wifi.cpython-313.pyc
 deleting __pycache__/utils.cpython-313.pyc
@@ -7026,19 +8237,18 @@ deleting __pycache__/__init__.cpython-313.pyc
 deleting debug/__pycache__/debugger.cpython-313.pyc
 Python_ILI9486/__pycache__/
 __pycache__/
-__pycache__/constants.cpython-311.pyc
 debug/__pycache__/
 
-sent 29.830 bytes  received 2.011 bytes  21.227,33 bytes/sec
-total size is 14.140.060  speedup is 444,08
+sent 39.705 bytes  received 1.597 bytes  27.534,67 bytes/sec
+total size is 14.172.991  speedup is 343,16
 #+end_example
 
-Copy ~jrr.sh~ into src.init/bin
+Copy ~jrr.sh~ into src.init/bin (*notice MUST recreate after src.init -copy*)
 #+call: src-rsync[:dir .](SDIR="bin/", DDIR="jrr/src.init/bin/"")
 
 #+RESULTS:
 #+begin_example
-Rsync SDIR=bin/ from host=Leo to REMOTE=jrr5_user:jrr/src.init/bin/ on ma 31.8.2026 14.47.09 +0300
+Rsync SDIR=bin/ from host=Leo to REMOTE=jrr5_user:jrr/src.init/bin/ on ke 2.9.2026 22.09.56 +0300
 rsync -a --delete --update --verbose --checksum --recursive bin/ jrr5_user:jrr/src.init/bin/
 total 12
 -rwxr-xr-x 1 jj jj 11699 elo    31 14:09 jrr.sh
@@ -7067,10 +8277,10 @@ cat src/VERSION
 #+END_SRC
 
 #+RESULTS: src-init
-: Running in /home2/jrr for user 'jrr' on host 'jrr5x' on Mon Aug 31 14:37:39 EEST 2026
+: Running in /home2/jrr for user 'jrr' on host 'jrr5x' on Wed Sep  2 13:19:22 EEST 2026
 : mv bin to bin.old
 : symlink bin
-: 0.1.1-rc03
+: 0.1.2
 
 Edit [[file:src/VERSION]]
 
@@ -7516,7 +8726,6 @@ echo "Running in $(pwd) for user '$(whoami)' on host '$(hostname)' on $(date)"
 : Installing collected packages: numpy
 : Successfully installed numpy-2.4.6
 
-
 *** Install ~gpiozero~
 
 #+BEGIN_SRC bash :eval no-export :results output
@@ -7573,7 +8782,6 @@ echo "Running in $(pwd) for user '$(whoami)' on host '$(hostname)' on $(date)"
 : Running in /home2/jrr for user 'jrr' on host 'jrr5x' on Thu Jul 16 19:21:38 EEST 2026
 : Looking in indexes: https://pypi.org/simple, https://www.piwheels.org/simple
 : Requirement already satisfied: lgpio in ./.venv/lib/python3.13/site-packages (0.2.2.0)
-
 
 
 *** Test ILI9486 -driver in ~src.init~
@@ -8983,8 +10191,7 @@ PARTUUID=0249d47d-03 /home2             ext4    defaults,noatime  0       1
 
 Expect to see ~noatime~ for ext4 mounts
 
-
-** Disable swap
+** Disable swap (not needed)
 
 *** Check swap status
 #+name: swap-show
@@ -9030,6 +10237,7 @@ sudo apt purge -y dphys-swapfile
 : /dev/zram0 partition 905M   0B  100
 
 ** Using ~tmpfs~ for tmps
+
 :PROPERTIES:
 :header-args+: :var  FILE="/etc/fstab"
 :END:
@@ -9109,9 +10317,10 @@ cat <<HERE | sudo tee -a $FILE
 
 # Directories using tmpfs (these will be lost on reboot)
 # NOTICE: comment these out if tmp space exhausted (e.g. new package install)
-tmpfs /tmp tmpfs defaults,noatime,nosuid,size=100m 0 0
-tmpfs /var/tmp tmpfs defaults,noatime,nosuid,size=50m 0 0
-tmpfs /var/cache tmpfs defaults,noatime,nosuid,size=100m 0 0
+# TEMP CHANGE
+# tmpfs /tmp tmpfs defaults,noatime,nosuid,size=100m 0 0
+# tmpfs /var/tmp tmpfs defaults,noatime,nosuid,size=50m 0 0
+# tmpfs /var/cache tmpfs defaults,noatime,nosuid,size=100m 0 0
 
 # $END
 HERE
@@ -9121,25 +10330,25 @@ HERE
 #+RESULTS:
 #+begin_example
 modifying /etc/fstab on host 'jrr5x'
--rw-r--r-- 1 root root 625 Jul 16 19:01 /etc/fstab
+-rw-r--r-- 1 root root 1066 Sep 16 15:26 /etc/fstab
 # tmpfs modifications from  org-document raspberry.org - start
 
 # Directories using tmpfs (these will be lost on reboot)
 # NOTICE: comment these out if tmp space exhausted (e.g. new package install)
-tmpfs /tmp tmpfs defaults,noatime,nosuid,size=100m 0 0
-tmpfs /var/tmp tmpfs defaults,noatime,nosuid,size=50m 0 0
-tmpfs /var/cache tmpfs defaults,noatime,nosuid,size=100m 0 0
+# TEMP CHANGE
+# tmpfs /tmp tmpfs defaults,noatime,nosuid,size=100m 0 0
+# tmpfs /var/tmp tmpfs defaults,noatime,nosuid,size=50m 0 0
+# tmpfs /var/cache tmpfs defaults,noatime,nosuid,size=100m 0 0
 
 # tmpfs Modifications from  org-document raspberry.org - end
 #+end_example
-
 #+call: fstab-show()
 
 #+RESULTS:
 #+begin_example
-Running in /home/pi for user 'pi' on host 'jrr5x' on Fri Jul 17 21:37:39 EEST 2026
+Running in /home/pi for user 'pi' on host 'jrr5x' on Wed Sep 16 15:27:34 EEST 2026
 FILE=/etc/fstab
--rw-r--r-- 1 root root 1060 Jul 17 21:37 /etc/fstab
+-rw-r--r-- 1 root root 1080 Sep 16 15:27 /etc/fstab
 proc            /proc           proc    defaults          0       0
 PARTUUID=0249d47d-01  /boot/firmware  vfat    defaults          0       2
 PARTUUID=0249d47d-02  /               ext4    defaults,noatime  0       1
@@ -9157,13 +10366,13 @@ PARTUUID=0249d47d-03 /home2             ext4    defaults,noatime  0       1
 
 # Directories using tmpfs (these will be lost on reboot)
 # NOTICE: comment these out if tmp space exhausted (e.g. new package install)
-tmpfs /tmp tmpfs defaults,noatime,nosuid,size=100m 0 0
-tmpfs /var/tmp tmpfs defaults,noatime,nosuid,size=50m 0 0
-tmpfs /var/cache tmpfs defaults,noatime,nosuid,size=100m 0 0
+# TEMP CHANGE
+# tmpfs /tmp tmpfs defaults,noatime,nosuid,size=100m 0 0
+# tmpfs /var/tmp tmpfs defaults,noatime,nosuid,size=50m 0 0
+# tmpfs /var/cache tmpfs defaults,noatime,nosuid,size=100m 0 0
 
 # tmpfs Modifications from  org-document raspberry.org - end
 #+end_example
-
 #+call: reboot()
 
 After reboot
@@ -9205,7 +10414,6 @@ tmpfs on /run/credentials/getty@tty1.service type tmpfs (ro,nosuid,nodev,noexec,
 tmpfs on /run/credentials/serial-getty@ttyS0.service type tmpfs (ro,nosuid,nodev,noexec,relatime,nosymfollow,size=1024k,nr_inodes=1024,mode=700,noswap)
 tmpfs on /run/user/1000 type tmpfs (rw,nosuid,nodev,relatime,size=92680k,nr_inodes=23170,mode=700,uid=1000,gid=1000)
 #+end_example
-
 
 ** Overlay (not done)
 
@@ -9262,7 +10470,7 @@ kestää virrankatkoja hyvin
 palautuu rebootilla
 erittäin vakaa pitkässä käytössä.
 
-** vacuum journalct
+** vacuum journalct (journal cleanup)
 
 
 #+BEGIN_SRC bash :eval no-export :results output
@@ -12270,6 +13478,15 @@ grep RuntimeMaxFileSize $FILE
 grep MaxRetentionSec $FILE
 #+END_SRC
 
+*** ~samba-comment-section~: Comment SECTION in FILE
+
+#+name: samba-comment-section
+#+BEGIN_SRC bash :eval no-export :results output :var SECTION="print\\$" :dir /ssh:pi@jrr5x.local:
+  echo "Running in $(pwd) for user '$(whoami)' on host '$(hostname)' on $(date)"
+  echo FILE=$FILE
+  echo SECTION="$SECTION"
+  sudo sed -i  '/^\['"$SECTION"'\]/,/^\[/ { /^\[/! s/^/#/; }' /etc/samba/smb.conf
+#+END_SRC
 
 ** Code admin
 *** ~src-rsync~: Copy SDIR to DDIR on REMOTE
@@ -13790,11 +15007,49 @@ echo PATH=$PATH
 
 * Issues
 
+
+** TODO JRR-RPI-008: Samba support
+
+
+Check if tmpfs  used for /tmp
+
+#+call: fstab-show()
+
+#+RESULTS:
+#+begin_example
+Running in /home/pi for user 'pi' on host 'jrr5x' on Wed Sep 16 15:21:54 EEST 2026
+FILE=/etc/fstab
+-rw-r--r-- 1 root root 1060 Jul 17 21:37 /etc/fstab
+proc            /proc           proc    defaults          0       0
+PARTUUID=0249d47d-01  /boot/firmware  vfat    defaults          0       2
+PARTUUID=0249d47d-02  /               ext4    defaults,noatime  0       1
+# Modifications from  org-document raspberry.org - start
+
+# Mount partition 3 as  /home2 on 
+PARTUUID=0249d47d-03 /home2             ext4    defaults,noatime  0       1
+
+## tmp directorises to tmpfs (these will be lost on reboot)
+# tmpfs /var/tmp tmpfs defaults,noatime,nosuid,size=50m 0 0
+# tmpfs /var/cache tmpfs defaults,noatime,nosuid,size=100m 0 0
+
+# Modifications from  org-document raspberry.org - end
+# tmpfs modifications from  org-document raspberry.org - start
+
+# Directories using tmpfs (these will be lost on reboot)
+# NOTICE: comment these out if tmp space exhausted (e.g. new package install)
+tmpfs /tmp tmpfs defaults,noatime,nosuid,size=100m 0 0
+tmpfs /var/tmp tmpfs defaults,noatime,nosuid,size=50m 0 0
+tmpfs /var/cache tmpfs defaults,noatime,nosuid,size=100m 0 0
+
+# tmpfs Modifications from  org-document raspberry.org - end
+#+end_example
+- [[*Install ~samba~: file sharing service][Install ~samba~: file sharing service]]
+- [[*Create directories for user ~jrr~][Create directories for user ~jrr~]]  : share directory
+
 ** DONE JRR-RPI-007: Add FIRMWARE_RELEASE_FILE="/media/jj/home2/jrr/firmware_release.txt"
 
 Ref: [[*Add firmare info to rpi image (as jrr5_user)][Add firmare info to rpi image (as jrr5_user)]]
 Ref: [[*Validate FIRMWARE_RELEASE_FILE][Validate FIRMWARE_RELEASE_FILE]]
-
 
 ** DONE JRR-RPI-006: Implement OS hardening
 
@@ -14281,7 +15536,7 @@ hdmi_drive=2
 # Local Variables:
 # time-stamp-line-limit: -8
 # time-stamp-start: "Modified:"
-# time-stamp-format: "%:y-%02m-%02d.%02H:%02M"
+# time-stamp-format: "%Y-%02m-%02d.%02H:%02M"
 # time-stamp-time-zone: nil
 # time-stamp-end: "; # time-stamp"
 # eval: (add-hook 'before-save-hook 'time-stamp)
@@ -14303,4 +15558,4 @@ hdmi_drive=2
 # reftex-default-bibliography: ("./raspberry.bib")
 
 
-Modified:2026-08-31.14:48; # time-stamp
+Modified:2026-09-18.18:03; # time-stamp

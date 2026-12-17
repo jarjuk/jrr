@@ -72,13 +72,18 @@ class StreamManager:
         # logger.info("_streamer_runner  communicate return runner_proc: %s  %s %s",
         #             runner_proc, stdout, stderr)
         # await runner_proc.wait()
-        istat = self.proc.returncode
+        try:
+            istat = self.proc.returncode
+        except Exception as e:
+            istat = -1
+            logger.info("Exception on proc.returncode: e='%s'", e)
+
         logger.info(
             "_streamer_runner:  params: %s, self.proc.returncode: %s", params, istat)
         return istat
 
-    async def stop(self):
-        """Stops streamer created in _streamer_run.
+    async def stop_proc(self):
+        """Stops streamer proc created in _streamer_run.
 
         Can be called even if no stream running.
 
@@ -111,9 +116,31 @@ class StreamManager:
                 self.proc.terminate()
             except ProcessLookupError as e:
                 logging.warning(
-                    f"Error '{e}' in 'proc.terminate)' {self.proc} ")
+                    f"Error '{e}' in 'proc.terminate' {self.proc} ")
             finally:
                 self.proc = None
+
+    async def stop_task(self):
+        """Stops streamer task created in _streamer_run.
+
+        Can be called even if no stream running.
+
+        """
+        logger.debug("StreamManager.stop begings name: %s", self.name)
+
+        # Then cancel the asyncio task
+        task = self.task
+        self.task = None
+        if task is not None and not task.done():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+
+    async def stop(self):
+        await self.stop_proc()
+        await self.stop_task()
 
     @property
     def is_streaming(self) -> Tuple[str, bool]:
@@ -284,15 +311,16 @@ async def streamer_coro(
 
                 if is_message_type(msg, TOPICS.STREAMER_MESSAGES.START):
                     # Maybe stop existing stream & recording processes
-                    _, running = stream_manager.is_streaming
+                    # _, running = stream_manager.is_streaming
+                    running = stream_manager.proc is not None
                     await stream_manager.stop()
                     await recording_manager.stop()
 
                     if running:
                         # short sleep befero starting new stream
                         logger.info(
-                            "start: running='%s' - wait 2 secs", running)
-                        await asyncio.sleep(2)
+                            "start: it was running='%s' - sleep 2", running)
+                        await asyncio.sleep(1)
 
                     # START - streaming
                     msg_start = cast(MsgStreamerStart, msg)

@@ -1,3 +1,45 @@
+2026-09-16  jj  <jj@Leo>
+
+	* jrr-rpi.org (JRR-RPI-008: Samba support): Issue added
+	(Install ~samba~: file sharing service): Installed
+	(Create directories for user ~jrr~): create-dir "share"
+
+2026-09-03  jj  <jj@Leo>
+
+	* src/jrr_radio.py (ctrl_act_send_menu_labels): refractored
+
+	* src/messages.py (message_recording): added
+	(MsgRecording): added
+
+	* src/jrr_radio.py (STREAMER_STATUS_REPLY): access recording -status
+	(ControllerState.set_streamer_status): recording -parameter added
+	(ctrl_act_rec_toggle): added 
+
+	* src/messages.py (MsgStreamerStatusReply): added recording
+
+	* src/streamer_coro.py (streamer_coro): added 'recording' to
+	STREAMER_MESSAGES.STATUS_QUERY
+	(_send_status): refractored
+
+2026-09-02  jj  <jj@Leo>
+
+	* src/messages.py (MsgClockUpdate): added recording_status -property
+
+	* src/screen.py (ScreenEntryStatusIcons.recording):  property added
+	(ScreenEntryStatusIcons._icon_indexes): use property
+	self.recording to choose SPRITES.STREAMING_REC
+
+	* src/constants.py (APP_CONTEXT.SPRITES): Added constants
+
+	* jrr-rpi.org (Create sprite file
+	~src/resources/icon-sprite.png~): added '09-recording.png' sprite
+
+	* src/streamer_coro.py: task/proc management refractored into class
+
+	* src/jrr_streamer.sh (stream): added rtp/sdp branch, 
+	(record): added command
+	(probe): added command
+
 2026-08-31  jj  <jj@Leo>
 
 	* jrr-rpi.org (src-init): symlink bin -> src.bin

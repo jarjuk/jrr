@@ -326,6 +326,13 @@ Other commands
 ./jrr_streamer.sh play /home/pi/tmp/chrip-100-5000-10s.wav
 #+end_example
 
+*** Copy source
+
+#+begin_example
+rsync -a --delete --update --verbose --checksum --recursive src/ jrr5_user:jrr/src.init/; rsync -a --delete --update --verbose --checksum --recursive bin/ jrr5_user:jrr/src.init/bin/
+#+end_example
+
+
 ** Check version
 
 
@@ -804,6 +811,143 @@ hostname
 : jrr5x1 on Wed Jul 22 10:09:49 EEST 2026
 
 * Issues
+
+** TODO JRR_DEV-011: Support stream recording
+
+*** Changes
+
+- [X] jrr_streamer: stream rtp/sdp, record command, probe command
+- [-] streamer_coro.py:
+  - [X] refractor StreamManager class
+  - [ ] stop recording on streaming change
+    
+- [-] recording command
+  - [X] menu item start/stop recording
+  - [X] messages for starting+stopping recording
+  - [X] update display status (sprite + start/stop rec btn)
+  - [X] recording task/process manager actions
+    - [X] recording sub process creates rec -process
+    - [X] update sprite on reply for faster respons
+  - [ ] Manage recording process from jrr.sh
+    - [ ] show recording status ffmpeg
+    - [ ] force stop recording ffmpeg
+
+    
+- [X] Recording status
+  - [X] add recording sprite
+  - [X] add recording status to clock message
+  - [X] pass recording status from streamer_coro to icon sprite
+
+- [ ] public share =/home2/jrr/share=
+  - [ ] Add samba [[file:jrr-rpi.org::*JRR-RPI-008: Samba support][JRR-RPI-008: Samba support]]
+  - [ ] cleanup =/home2/jrr/share=
+  - [ ] record to =/home2/jrr/share=
+
+
+*** Error 'no decorder found' when running recording snippet
+- input/rtp forward ffmpeg snippet:
+              (set -x;
+                  ffmpeg \
+                 -hide_banner -nostdin -nostats -loglevel error \
+                 -i $URL \
+                 -filter_complex "[0:a]volume=volume=$GAIN,pan=mono|c0=0.5*c0+0.5*c1,alimiter[aout]" \
+                 -map "[aout]" -ac 2 \
+                 -f alsa $AUDIO_OUT \
+                 -map 0:a:0 -ar 48000 -ac 2 \
+                 -c:a pcm_s16le \
+                 -f rtp \
+                 -sdp_file "$RTP_VIA_SDP" \
+                 "rtp://127.0.0.1:$RTP_PORT"
+            ) 2>&1
+
+- recording snippet
+              ffmpeg \
+                -hide_banner -nostdin -loglevel error \
+                -protocol_whitelist "file,udp,rtp" \
+                -i "$RTP_VIA_SDP" \
+                -c:a pcm_s16le \
+                "$REC_FILE"
+
+- content of $RTP_VIA_SDP
+
+       cat /tmp/jrr-rtp.sdp 
+       v=0
+       o=- 0 0 IN IP4 127.0.0.1
+       s=No Name
+       c=IN IP4 127.0.0.1
+       t=0 0
+       a=tool:libavformat 61.7.103
+       m=audio 1234 RTP/AVP 97
+       b=AS:1536
+
+- error 'no decorder found' when running recording snippet (when input/rtp forward ffmpeg snippet running)
+
+   ./jrr_streamer.sh|record audio stream RTP_VIA_SDP=/tmp/jrr-rtp.sdp to REC_FILE=/home2/jrr/tmp/jrr-recording.wav
+  + ffmpeg -hide_banner -nostdin -loglevel error -protocol_whitelist file,udp,rtp -i /tmp/jrr-rtp.sdp -c:a pcm_s16le /home2/jrr/tmp/jrr-recording.wav
+     [aist#0:0/none @ 0x555ffab450] Decoding requested, but no decoder found for: none
+   Error opening output file /home2/jrr/tmp/jrr-recording.wav.
+   Error opening output files: Invalid argument
+
+- What is the reason for 'Decoding requested, but no decoder found for: none' error, I use rtp and define '-c:a pcm_s16le' on both sides?
+
+- Solution:
+
+            # Ensure 'rtpmap' in SDP-file instructing recorder how to decode rtp stream
+            if ! grep -q 'rtpmap' "$RTP_VIA_SDP"; then
+                log 1 "Modify RTP_VIA_SDP=$RTP_VIA_SDP: add rtpmap directive"
+                echo "a=rtpmap:97 L16/48000/2" >> "$RTP_VIA_SDP"
+            fi
+
+*** Recording white noise            
+
+- input/rtp forward ffmpeg snippet:
+              (set -x;
+                  ffmpeg \
+                 -hide_banner -nostdin -nostats -loglevel error \
+                 -i $URL \
+                 -filter_complex "[0:a]volume=volume=$GAIN,pan=mono|c0=0.5*c0+0.5*c1,alimiter[aout]" \
+                 -map "[aout]" -ac 2 \
+                 -f alsa $AUDIO_OUT \
+                 -map 0:a:0 -ar 48000 -ac 2 \
+                 -c:a pcm_s16le \
+                 -f rtp \
+                 -sdp_file "$RTP_VIA_SDP" \
+                 "rtp://127.0.0.1:$RTP_PORT"
+            ) 2>&1
+            ;;
+
+- recording ffmpeg snippet
+  
+  # Ensure 'rtpmap' in SDP-file instructing recorder how to decode rtp stream
+            if ! grep -q 'rtpmap' "$RTP_VIA_SDP"; then
+                log 1 "Modify RTP_VIA_SDP=$RTP_VIA_SDP: add rtpmap directive"
+                echo "a=rtpmap:97 L16/48000/2" >> "$RTP_VIA_SDP"
+            fi
+            
+            log 1 "record audio stream RTP_VIA_SDP=$RTP_VIA_SDP to REC_FILE=$REC_FILE"
+            ffmpeg \
+                -hide_banner -nostdin -loglevel error \
+                -protocol_whitelist "file,udp,rtp" \
+                -i "$RTP_VIA_SDP" \
+                -c:a pcm_s16le \
+                "$REC_FILE"
+            ;;
+
+- cat /tmp/jrr-rtp.sdp  ("$RTP_VIA_SDP" file)
+  v=0
+  o=- 0 0 IN IP4 127.0.0.1
+  s=No Name
+  c=IN IP4 127.0.0.1
+  t=0 0
+  a=tool:libavformat 61.7.103
+  m=audio 1234 RTP/AVP 97
+  b=AS:1536
+  a=rtpmap:97 L16/48000/2
+
+- $REC_FILE (=wav file) contains white noise  
+
+
+
 
 ** DONE JRR_DEV-010: Fix factory reset
 
@@ -2769,12 +2913,13 @@ end
 
 ** Emacs variables
 
+
 #+RESULTS:
 
 # Local Variables:
 # time-stamp-line-limit: -8
 # time-stamp-start: "Modified:"
-# time-stamp-format: "%:y-%02m-%02d.%02H:%02M"
+# time-stamp-format: "%Y-%02m-%02d.%02H:%02M"
 # time-stamp-time-zone: nil
 # time-stamp-end: "; # time-stamp"
 # eval: (add-hook 'before-save-hook 'time-stamp)
@@ -2796,4 +2941,4 @@ end
 # reftex-default-bibliography: ("./DEVELOPMENT.bib")
 
 
-Modified:2026-08-31.14:52; # time-stamp
+Modified:2026-09-18.18:03; # time-stamp

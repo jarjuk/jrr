@@ -185,7 +185,6 @@ https://www.ranecommercial.com/legacy/note110.html
 [[file:pics/jrr5-fab_b.png]]
 
 ** Fab
-
 #+BEGIN_SRC bash :eval no-export :results output
 echo "Running in $(pwd) host '$(hostname)' on $(date)"
 echo "SCHEMA_ROOT=$SCHEMA_ROOT"
@@ -591,4 +590,4 @@ echo Done OK
 # reftex-default-bibliography: ("./jrr5-pcb.bib")
 
 
-Modified:2026-08-24.10:47; # time-stamp
+Modified:2026-12-04.22:29; # time-stamp
